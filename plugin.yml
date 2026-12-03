@@ -1,9 +1,9 @@
 id: kidev.better-lane-skins
-name: Better lane skins
-version: 1.0.0
+name: Better Lane Skins
+version: 1.0.2
 author: kidev
 description: Lane skins drawn by shaders that react to the game, such as water rippling round the units, snow they plough through or a heatmap of where they walked.
-proleak: ">=0.1"
+proleak: ">=0.3"
 entry: main.py
 icon: icon.png
 update:
