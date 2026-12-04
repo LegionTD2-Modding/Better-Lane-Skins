@@ -3,16 +3,16 @@
 // over the whole lane. Each pixel holds how much there is (a) and that amount times its colour
 // (rgb), so bloods of two colours mix as they meet. A unit that falls on the lane sheds a little
 // round where it fell, in its kind's colour, into its side's layer (_Fallen and _FallenInfo: its
-// type's value from the plugin, red, oil, green, purple, blue or dust). Once the lane leaks
-// (_Leak), each attacker still walking on it drags the blood of the lane's fallen defenders in its
-// path along with it, and smears more of it round its feet, in the colour of the blood it walks
-// through (never its own), more the more of the wave leaked: the leak smears the lane on its way
-// to the king. The attackers' own blood fades out meanwhile. The water moves the blood all fight
-// long: it sloshes to and fro with the waves, drifts on slow swirls and spreads, and every unit
-// walking through it pushes it aside and pulls it along in its wake. It stays a while in a fight
-// and washes out within seconds once the lane is cleared (_Cleared) or the fight is over
-// (_Phase). The water skin (Water.shader) draws both layers. Each lane's _Lane moves its swirls
-// and waves. Lengths are in blocks.
+// type's value from the plugin, red, oil, green, purple, blue or dust, negative for a flier). A
+// flier stirs no blood. Once the lane leaks (_Leak), each attacker still walking on it drags the
+// blood of the lane's fallen defenders in its path along with it, and smears more of it round its
+// feet, in the colour of the blood it walks through (never its own), more the more of the wave
+// leaked: the leak smears the lane on its way to the king. The attackers' own blood fades out
+// meanwhile. The water moves the blood all fight long: it sloshes to and fro with the waves, drifts
+// on slow swirls and spreads, and every unit walking through it pushes it aside and pulls it along
+// in its wake. It stays a while in a fight and washes out within seconds once the lane is cleared
+// (_Cleared) or the fight is over (_Phase). The water skin (Water.shader) draws both layers. Each
+// lane's _Lane moves its swirls and waves. Lengths are in blocks.
 Shader "BetterLaneSkins/Blood"
 {
     Properties
@@ -43,6 +43,7 @@ Shader "BetterLaneSkins/Blood"
             #pragma fragment frag
             #pragma target 3.5
             #include "UnityCG.cginc"
+            #include "Flight.cginc"
 
             #define MAX_UNITS 64
             #define MAX_FALLEN 16
@@ -197,7 +198,7 @@ Shader "BetterLaneSkins/Blood"
                 [loop] for (int k = 0; k < MAX_UNITS; k++)
                 {
                     if (k >= count) { break; }
-                    if (_UnitsInfo[k].z > 0.5) { continue; }
+                    if (flies(_UnitsInfo[k])) { continue; }
                     float2 pos, vel;
                     float r, walk;
                     unitAt(k, pos, r);
@@ -253,7 +254,7 @@ Shader "BetterLaneSkins/Blood"
                     float r = 0.45 + 0.25 * noise(q * 3.0 + f * 7.3);
                     if (d2 > 9.0 * r * r) { continue; }
                     float add = _Splash * exp(-d2 / (r * r)) * dt / SHED;
-                    blood += add * float4(kindColour(_Fallen[f].w), 1.0);
+                    blood += add * float4(kindColour(abs(_Fallen[f].w)), 1.0);
                 }
 
                 // Each attacker still walking smears round its feet, and a little in its wake, the
@@ -263,7 +264,7 @@ Shader "BetterLaneSkins/Blood"
                     [loop] for (int j = 0; j < MAX_UNITS; j++)
                     {
                         if (j >= count) { break; }
-                        if (_UnitsInfo[j].y > 0.0 || _UnitsInfo[j].z > 0.5) { continue; }
+                        if (_UnitsInfo[j].y > 0.0 || flies(_UnitsInfo[j])) { continue; }
                         float2 pos, vel;
                         float r, walk;
                         unitAt(j, pos, r);

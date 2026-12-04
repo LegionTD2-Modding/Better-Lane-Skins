@@ -31,6 +31,7 @@ Shader "BetterLaneSkins/Waterline"
         Cull Off ZWrite Off ZTest LEqual
         CGINCLUDE
         #include "UnityCG.cginc"
+        #include "Flight.cginc"
         #include "UnityLightingCommon.cginc"
 
         #define MAX_UNITS 64
@@ -113,7 +114,7 @@ Shader "BetterLaneSkins/Waterline"
             [loop] for (int k = 0; k < MAX_UNITS; k++)
             {
                 if (k >= count) { break; }
-                if (_UnitsInfo[k].z > 0.5) { continue; }
+                if (flies(_UnitsInfo[k])) { continue; }
                 float2 pos = float2(_Units[k].x, 1.0 - _Units[k].y) / b;
                 float r = max(_UnitsInfo[k].x / b.x, 0.15);
                 float d = length(q - pos);
@@ -136,7 +137,7 @@ Shader "BetterLaneSkins/Waterline"
             [loop] for (int k = 0; k < MAX_UNITS; k++)
             {
                 if (k >= count) { break; }
-                if (_UnitsInfo[k].z > 0.5) { continue; }
+                if (flies(_UnitsInfo[k])) { continue; }
                 float2 pos = float2(_Units[k].x, 1.0 - _Units[k].y) / b;
                 float r = max(_UnitsInfo[k].x / b.x, 0.15);
                 float2 rel = q - pos;

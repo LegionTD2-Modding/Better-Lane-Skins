@@ -31,6 +31,7 @@ Shader "BetterLaneSkins/Pillars"
             #pragma fragment frag
             #pragma target 3.5
             #include "UnityCG.cginc"
+            #include "Flight.cginc"
 
             #define MAX_UNITS 64
 
@@ -53,7 +54,7 @@ Shader "BetterLaneSkins/Pillars"
                 [loop] for (int k = 0; k < MAX_UNITS; k++)
                 {
                     if (k >= count) { break; }
-                    if (_UnitsInfo[k].z > 0.5) { continue; }
+                    if (flies(_UnitsInfo[k])) { continue; }
                     float2 pos = (_Units[k].xy - _Grid.xy) / b;
                     float2 vel = _Units[k].zw / b;
                     // A unit faster than a walk has jumped there: its velocity says nothing.

@@ -73,7 +73,7 @@ def kind_of(unit_type, skin_type=""):
     return NAMED.get(unit_type) or BY_SKIN.get(skin_type, RED)
 
 
-def values(units):
+def values(units, flying=()):
     """The colour each of `units` (the game's unit types, each with its `id` and `skin_type`)
-    bleeds, for the shader."""
-    return {u.id: kind_of(u.id, u.skin_type) for u in units}
+    bleeds, for the shader: negative for the ids in `flying`, which leave the water alone."""
+    return {u.id: (-1 if u.id in flying else 1) * kind_of(u.id, u.skin_type) for u in units}

@@ -48,6 +48,7 @@ Shader "BetterLaneSkins/Water"
             #pragma fragment frag
             #pragma target 3.5
             #include "UnityCG.cginc"
+            #include "Flight.cginc"
 
             #define MAX_UNITS 64
             #define RINGS 6
@@ -208,7 +209,7 @@ Shader "BetterLaneSkins/Water"
                 [loop] for (int i = 0; i < MAX_UNITS; i++)
                 {
                     if (i >= count) { break; }
-                    if (_UnitsInfo[i].z > 0.5) { continue; }
+                    if (flies(_UnitsInfo[i])) { continue; }
                     float2 pos, vel;
                     float radius;
                     unitAt(i, pos, vel, radius);

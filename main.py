@@ -2,12 +2,12 @@
 mid-lane and shallow by the beaches, with ripples round every unit that walks through it, blood in
 each unit's colour where one falls, and the fallen defenders' blood the attackers that leak drag
 down the lane; a heatmap of where each side's units stood and walked during the fight, cleared
-each build phase; snow the fight's units plough paths and footprints through, fresh again once the
-fight is over; or a deep hole under the build grid, its walls showing as the camera moves. The
-lane's own skin shows under each."""
+each build phase; snow the fight's units plough paths and footprints through, roll ruts in or
+slither troughs through, each by how it moves, fresh again once the fight is over; or a deep hole
+under the build grid, its walls showing as the camera moves. The lane's own skin shows under each."""
 from proleak import assets, data, game, on, settings, world
 
-from . import blood
+from . import blood, gaits
 from .skins import HEAT_WHO, LANES, OVER, SHADERS, STYLES, SURFACE, start_values
 
 STYLE = settings.add("style", STYLES[0], type="choice", choices=STYLES, label="Lane skin")
@@ -31,6 +31,17 @@ def lanes(me):
     return world.players()
 
 
+def unit_values(style):
+    """What a skin's shaders read of each unit type: the colour it bleeds into the water, how it
+    meets the snow, or for the other skins whether it flies."""
+    units = data.units()
+    if style == "Water":
+        return blood.values(units, gaits.flying(units))
+    if style == "Snow":
+        return gaits.snow_values(units)
+    return gaits.flight_values(units)
+
+
 @game.on_start
 def start():
     """Draws the chosen skin on the chosen lanes, in place of any drawn before."""
@@ -39,16 +50,17 @@ def start():
     if STYLE.value == "Off" or me is None:
         return
     material, display, feedback, size = SHADERS[STYLE.value]
+    per_unit = unit_values(STYLE.value)
     for lane in [p.slot for p in lanes(me)]:
         shader = assets.lane_shader(lane, bundle.model(material), feedback=feedback, size=size,
                                     display=None if display is None else bundle.model(display),
                                     surface=STYLE.value in SURFACE,
                                     values=start_values(STYLE.value, FADE.value, WHO.value))
-        if STYLE.value == "Water":
-            shader.unit_values(blood.values(data.units()))
+        shader.unit_values(per_unit)
         if STYLE.value in OVER:
             line, lift = OVER[STYLE.value]
             raised.append(assets.lane_shader(lane, bundle.model(line), surface=True, lift=lift))
+            raised[-1].unit_values(per_unit)
         drawn[lane] = shader
 
 
