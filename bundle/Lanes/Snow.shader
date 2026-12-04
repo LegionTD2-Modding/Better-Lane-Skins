@@ -3,8 +3,8 @@
 // before to where it stands (_UnitsInfo w: the gait, with its body's radius in map units as the
 // fraction, from the plugin's gaits.py; a unit of a type given none walks). A unit on foot ploughs
 // a ragged path and leaves a footprint each stride, left and right in turn. A rolling unit cuts a
-// rut under each wheel (three wheels, two in front and one centred at the back; a cart's four; six,
-// three a side) or a tank's two tracks, tread bars across them. A slithering unit leaves a smooth
+// rut under each wheel (three wheels, two in front and one centred at the back, or a cart's four)
+// or a tank's two tracks, tread bars across them. A slithering unit leaves a smooth
 // trough as wide as its body (a snake), its two hands' prints each stride and the groove of the
 // tail it drags behind (a crawler), or one thin groove (a body standing on a spike). A rolling or
 // slithering unit standing still faces down the lane. Falling snow fills the trails back slowly
@@ -51,10 +51,9 @@ Shader "BetterLaneSkins/Snow"
             #define TRIKE 2
             #define TRACKS 3
             #define CART 4
-            #define SIX_WHEELS 5
-            #define SNAKE 6
-            #define CLAWS 7
-            #define SPIKE 8
+            #define SNAKE 5
+            #define CLAWS 6
+            #define SPIKE 7
 
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
@@ -144,15 +143,12 @@ Shader "BetterLaneSkins/Snow"
                     cut = max(cut, rut(p, a, b, f, s, float2(-0.55, 0.0) * R, w));
                     return cut * _Rut;
                 }
-                if (gait == CART || gait == SIX_WHEELS)
+                if (gait == CART)
                 {
-                    float wide = gait == CART ? 0.6 : 0.65;
-                    float axle = gait == CART ? 0.5 : 0.6;
                     [unroll] for (int side = -1; side <= 1; side += 2)
                     {
-                        cut = max(cut, rut(p, a, b, f, s, float2(axle, wide * side) * R, w));
-                        cut = max(cut, rut(p, a, b, f, s, float2(-axle, wide * side) * R, w));
-                        if (gait == SIX_WHEELS) { cut = max(cut, rut(p, a, b, f, s, float2(0.0, wide * side) * R, w)); }
+                        cut = max(cut, rut(p, a, b, f, s, float2(0.5, 0.6 * side) * R, w));
+                        cut = max(cut, rut(p, a, b, f, s, float2(-0.5, 0.6 * side) * R, w));
                     }
                     return cut * _Rut;
                 }

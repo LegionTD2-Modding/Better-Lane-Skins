@@ -6,7 +6,7 @@ which shows through, and under the build grid. Each covers the lane's build grid
 reaches the lane's walls, runs out onto a beach about a block and a half past the grid's ends and
 fades out towards the ends of the lane's skin, in rounded corners; the others fade out over a block
 above and below it. Flying and hovering units leave the water and the snow untouched, and so do
-the Seedling and the Chloropixie.
+the Seedling, the Chloropixie, the Golden Buckler and the Royal Guard.
 
 - **Water**: a sandy beach at each end of the lane, shelving down to the deepest water in the
   middle. Sand covers the bed near the beaches and between the stones of the lane's skin, which
@@ -35,13 +35,13 @@ the Seedling and the Chloropixie.
   cleared, the lane shows through. A unit on foot ploughs a path and leaves a footprint each
   stride. A vehicle cuts a rut under each wheel: three for the Cursed Casket, the Cage Of Pain and
   the Iron Maiden (two in front and one centred at the back), four for the Big Wig and the Dwarf
-  Banker, six for the Doomsday Machine. Scrappy, Super Scrappy, Pulsebot, APS, MPS and Millennium
-  leave two tank tracks with tread bars across them. The snake-like units (Sea Serpent,
+  Banker. Scrappy, Super Scrappy, Pulsebot, APS, MPS, Millennium and the Doomsday Machine leave
+  two tank tracks with tread bars across them. The snake-like units (Sea Serpent,
   Deepcoiler, Priestess Of The Abyss, Azeria, Aqua Spirit, Fire Elemental, Rogue Wave, Nightmare,
   Honeyflower, Deathcap, Slime Larva, Wileshroom, Banana Haven and Banana Bunk) leave one smooth
   trough as wide as their body. Grarl, Ocean Templar, King Claw, Hydra and Hydraling leave the
   prints of their two hands and the groove of the tail they drag. Holy Avenger, Sovereign, Chained
-  Fist and Oathbreaker stand on a point and draw one thin groove. Snow slowly falls back into the
+  Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw one thin groove. Snow slowly falls back into the
   trails, and the lane is fresh again once the fight is over.
 - **Hole**: the lane opens into a deep hole under the build grid, which stays drawn over it. Its
   walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it from where it stands, so moving it shows the walls.

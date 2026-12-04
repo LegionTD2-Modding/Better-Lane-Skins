@@ -4,21 +4,20 @@ leave the flying units alone."""
 # The gaits, as the snow shader numbers them. A flying unit touches nothing.
 FLYING = -1
 FEET = 1
-# Rolling: three wheels (two in front, one centred at the back), a tank's two tracks, a cart's
-# four wheels, and six wheels, three a side.
-TRIKE, TRACKS, CART, SIX_WHEELS = 2, 3, 4, 5
+# Rolling: three wheels (two in front, one centred at the back), a tank's two tracks, and a
+# cart's four wheels.
+TRIKE, TRACKS, CART = 2, 3, 4
 # Slithering: a snake's single trail, a crawler's two hands in front and its tail dragged
 # behind, and a body standing on one spike.
-SNAKE, CLAWS, SPIKE = 6, 7, 8
+SNAKE, CLAWS, SPIKE = 5, 6, 7
 
 ROLLING = {
     TRIKE: ["cursed_casket_unit_id", "cage_of_pain_unit_id", "iron_maiden_unit_id"],
     TRACKS: [
         "scrappy_unit_id", "heroic_scrappy_unit_id", "pulsebot_unit_id", "aps_unit_id", "mps_unit_id",
-        "millennium_unit_id",
+        "millennium_unit_id", "doomsday_machine_unit_id",
     ],
     CART: ["big_wig_unit_id", "dwarf_banker_unit_id"],
-    SIX_WHEELS: ["doomsday_machine_unit_id"],
 }
 SLITHERING = {
     SNAKE: [
@@ -28,11 +27,17 @@ SLITHERING = {
         "banana_haven_unit_id", "banana_bunk_unit_id",
     ],
     CLAWS: ["grarl_unit_id", "ocean_templar_unit_id", "king_claw_unit_id", "hydra_unit_id", "hydraling_unit_id"],
-    SPIKE: ["holy_avenger_unit_id", "sovereign_unit_id", "chained_fist_unit_id", "oathbreaker_unit_id"],
+    SPIKE: [
+        "holy_avenger_unit_id", "sovereign_unit_id", "chained_fist_unit_id", "oathbreaker_unit_id",
+        "oathbreaker_final_form_unit_id",
+    ],
 }
 # Units that float over the lane although the game walks them on foot. The game's own fliers and
 # hovering units (its move types `move_fly` and `move_hover`) fly too.
-FLOATING = ["samurai_soul_unit_id", "eternal_wanderer_unit_id", "seedling_unit_id", "chloropixie_unit_id"]
+FLOATING = [
+    "samurai_soul_unit_id", "eternal_wanderer_unit_id", "seedling_unit_id", "chloropixie_unit_id",
+    "golden_buckler_unit_id", "royal_guard_unit_id",
+]
 FLYING_MOVES = {"move_fly", "move_hover"}
 
 NAMED = {unit: gait for kinds in (ROLLING, SLITHERING) for gait, units in kinds.items() for unit in units}
