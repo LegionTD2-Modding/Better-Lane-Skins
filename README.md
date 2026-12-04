@@ -6,7 +6,8 @@ which shows through, and under the build grid. Each covers the lane's build grid
 reaches the lane's walls, runs out onto a beach about a block and a half past the grid's ends and
 fades out towards the ends of the lane's skin, in rounded corners; the others fade out over a block
 above and below it. Flying and hovering units leave the water and the snow untouched, and so do
-the Seedling, the Chloropixie, the Golden Buckler and the Royal Guard.
+the Seedling, the Chloropixie, the Golden Buckler, the Royal Guard, Yozora, the Lord Of Death and
+the Nightmare.
 
 - **Water**: a sandy beach at each end of the lane, shelving down to the deepest water in the
   middle. Sand covers the bed near the beaches and between the stones of the lane's skin, which
@@ -25,8 +26,8 @@ the Seedling, the Chloropixie, the Golden Buckler and the Royal Guard.
   aside and pulls it along. Once the lane leaks, every attacker still walking on it drags the
   fallen defenders' blood in its path along with it, smearing it in its own colour on the way to
   the king, while the attackers' own blood fades out. The blood drifts and spreads in thick, dark
-  clouds, and washes out once the lane is cleared or the fight is over. Oil floats as a dark film with bands of colour on
-  it. The water is clearer when the lane holds.
+  clouds, and washes out once the lane is cleared or the fight is over. Oil floats as a dark film
+  with bands of colour on it. The water is clearer when the lane holds.
 - **Heatmap**: where each side's units stood and walked during the fight builds up heat, from
   blue to red, fading slowly. Each build phase clears it. Show both sides, only the attackers
   (waves and mercenaries), or only the lane's own fighters.
@@ -36,15 +37,16 @@ the Seedling, the Chloropixie, the Golden Buckler and the Royal Guard.
   stride. A vehicle cuts a rut under each wheel: three for the Cursed Casket, the Cage Of Pain and
   the Iron Maiden (two in front and one centred at the back), four for the Big Wig and the Dwarf
   Banker. Scrappy, Super Scrappy, Pulsebot, APS, MPS, Millennium and the Doomsday Machine leave
-  two tank tracks with tread bars across them. The snake-like units (Sea Serpent,
-  Deepcoiler, Priestess Of The Abyss, Azeria, Aqua Spirit, Fire Elemental, Rogue Wave, Nightmare,
-  Honeyflower, Deathcap, Slime Larva, Wileshroom, Banana Haven and Banana Bunk) leave one smooth
-  trough as wide as their body. Grarl, Ocean Templar, King Claw, Hydra and Hydraling leave the
-  prints of their two hands and the groove of the tail they drag. Holy Avenger, Sovereign, Chained
-  Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw one thin groove. Snow slowly falls back into the
-  trails, and the lane is fresh again once the fight is over.
+  two tank tracks with tread bars across them. The snake-like units (Sea Serpent, Deepcoiler,
+  Priestess Of The Abyss, Azeria, Aqua Spirit, Fire Elemental, Rogue Wave, Honeyflower, Deathcap,
+  Slime Larva, Wileshroom, Banana Haven and Banana Bunk) leave one smooth trough as wide as their
+  body. Grarl, Ocean Templar, King Claw, Hydra and Hydraling leave the prints of their two hands
+  and the groove of the tail they drag. Holy Avenger, Sovereign, Chained Fist, Oathbreaker and
+  Oathbreaker Final Form stand on a point and draw one thin groove. Snow slowly falls back into
+  the trails, and the lane is fresh again once the fight is over.
 - **Hole**: the lane opens into a deep hole under the build grid, which stays drawn over it. Its
-  walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it from where it stands, so moving it shows the walls.
+  walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it
+  from where it stands, so moving it shows the walls.
 - **Magic hole**: the hole, with a pillar under each cell of the build grid that rises out of the
   dark to carry the units over it. The cells ahead of a walking unit rise before it reaches them,
   fast but in plain view, and sink back a moment after it has left; a white glow runs round a

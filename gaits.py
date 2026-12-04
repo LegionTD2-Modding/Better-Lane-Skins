@@ -22,7 +22,7 @@ ROLLING = {
 SLITHERING = {
     SNAKE: [
         "sea_serpent_unit_id", "deepcoiler_unit_id", "priestess_of_the_abyss_unit_id", "azeria_unit_id",
-        "aqua_spirit_unit_id", "fire_elemental_unit_id", "rogue_wave_unit_id", "nightmare_unit_id",
+        "aqua_spirit_unit_id", "fire_elemental_unit_id", "rogue_wave_unit_id",
         "honeyflower_unit_id", "deathcap_unit_id", "slime_larva_unit_id", "wileshroom_unit_id",
         "banana_haven_unit_id", "banana_bunk_unit_id",
     ],
@@ -36,7 +36,8 @@ SLITHERING = {
 # hovering units (its move types `move_fly` and `move_hover`) fly too.
 FLOATING = [
     "samurai_soul_unit_id", "eternal_wanderer_unit_id", "seedling_unit_id", "chloropixie_unit_id",
-    "golden_buckler_unit_id", "royal_guard_unit_id",
+    "golden_buckler_unit_id", "royal_guard_unit_id", "yozora_unit_id", "lord_of_death_unit_id",
+    "nightmare_unit_id",
 ]
 FLYING_MOVES = {"move_fly", "move_hover"}
 
