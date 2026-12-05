@@ -6,8 +6,8 @@ which shows through, and under the build grid. Each covers the lane's build grid
 reaches the lane's walls, runs out onto a beach about a block and a half past the grid's ends and
 fades out towards the ends of the lane's skin, in rounded corners; the others fade out over a block
 above and below it. Flying and hovering units leave the water and the snow untouched, and so do
-the Seedling, the Chloropixie, the Golden Buckler, the Royal Guard, Yozora, the Lord Of Death and
-the Nightmare.
+the Seedling, the Chloropixie, the Golden Buckler, the Royal Guard, Yozora, the Lord Of Death, the
+Nightmare and the Ghost Knight.
 
 - **Water**: a sandy beach at each end of the lane, shelving down to the deepest water in the
   middle. Sand covers the bed near the beaches and between the stones of the lane's skin, which
@@ -31,19 +31,21 @@ the Nightmare.
 - **Heatmap**: where each side's units stood and walked during the fight builds up heat, from
   blue to red, fading slowly. Each build phase clears it. Show both sides, only the attackers
   (waves and mercenaries), or only the lane's own fighters.
-- **Snow**: fresh snow on the lane, thinning out to nothing past the grid's ends. In a fight,
-  every unit leaves a trail in it by the way it moves and piles the snow up along it. Where it is
-  cleared, the lane shows through. A unit on foot ploughs a path and leaves a footprint each
-  stride. A vehicle cuts a rut under each wheel: three for the Cursed Casket, the Cage Of Pain and
-  the Iron Maiden (two in front and one centred at the back), four for the Big Wig and the Dwarf
-  Banker. Scrappy, Super Scrappy, Pulsebot, APS, MPS, Millennium and the Doomsday Machine leave
-  two tank tracks with tread bars across them. The snake-like units (Sea Serpent, Deepcoiler,
-  Priestess Of The Abyss, Azeria, Aqua Spirit, Fire Elemental, Rogue Wave, Honeyflower, Deathcap,
-  Slime Larva, Wileshroom, Banana Haven and Banana Bunk) leave one smooth trough as wide as their
-  body. Grarl, Ocean Templar, King Claw, Hydra and Hydraling leave the prints of their two hands
-  and the groove of the tail they drag. Holy Avenger, Sovereign, Chained Fist, Oathbreaker and
-  Oathbreaker Final Form stand on a point and draw one thin groove. Snow slowly falls back into
-  the trails, and the lane is fresh again once the fight is over.
+- **Snow**: fresh snow on the lane, thinning out to nothing past the grid's ends. In a fight, every
+  unit leaves a trail in it by the way it moves and piles the snow up along it. Where it is cleared,
+  the lane shows through. A unit on foot ploughs a path and leaves a footprint each stride. A
+  vehicle cuts a rut under each wheel: three for the Cursed Casket, the Cage Of Pain and the Iron
+  Maiden (two in front and one centred at the back), four for the Big Wig, the Dwarf Banker and the
+  Siege Ram. Scrappy, Super Scrappy, Pulsebot, APS, MPS, Millennium, the Doomsday Machine and the
+  Drill Golem leave two tank tracks with tread bars across them. The snake-like units (Sea Serpent,
+  Deepcoiler, Priestess Of The Abyss, Azeria, Aqua Spirit, Fire Elemental, Rogue Wave, Honeyflower,
+  Deathcap, Slime Larva, Wileshroom, Banana Haven, Banana Bunk, Blob, Sludge, Kobra, Carapace,
+  Killer Slug, Snail, Giant Snail and Mimic) leave one smooth trough as wide as their body, the
+  Mimic's wider still. The Quadrapus and the Giant Quadrapus leave two smooth troughs side by side,
+  where a tank's tracks would run. Grarl, Ocean Templar, King Claw, Hydra and Hydraling leave the
+  prints of their two hands and the groove of the tail they drag. Holy Avenger, Sovereign, Chained
+  Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw one thin groove. Snow
+  slowly falls back into the trails, and the lane is fresh again once the fight is over.
 - **Hole**: the lane opens into a deep hole under the build grid, which stays drawn over it. Its
   walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it
   from where it stands, so moving it shows the walls.
@@ -65,17 +67,19 @@ the Nightmare.
 
 ## Performance
 
-Each skin costs graphics card time every frame, for each lane it draws. The table gives that time
-during a fight with 64 units on the lane, for one lane (Lanes: Your lane) and for all eight (Every
-lane), and the share of a 60 FPS frame (16.7 ms) the eight lanes take.
+Each skin costs graphics card time every frame, for each lane it draws, so the cost depends on the
+Lanes setting. The table gives that time during a fight with 64 units on the lane, and the share
+of a 60 FPS frame (16.7 ms) it takes. The "Your lane" columns are the cost with Lanes set to Your
+lane, the "Every lane" columns with Lanes set to Every lane (all eight lanes). Your team's lanes
+costs the "Your lane" time once for each lane of your team.
 
-| Lane skin | One lane | Every lane | Share of a 60 FPS frame |
-|---|---|---|---|
-| Water | 0.21 ms | 1.65 ms | 9.9% |
-| Snow | 0.037 ms | 0.30 ms | 1.8% |
-| Heatmap | 0.011 ms | 0.09 ms | 0.5% |
-| Hole | 0.012 ms | 0.10 ms | 0.6% |
-| Magic hole | 0.025 ms | 0.20 ms | 1.2% |
+| Lane skin | Your lane | Your lane, share of a frame | Every lane | Every lane, share of a frame |
+|---|---|---|---|---|
+| Water | 0.21 ms | 1.3% | 1.65 ms | 9.9% |
+| Snow | 0.037 ms | 0.2% | 0.30 ms | 1.8% |
+| Heatmap | 0.011 ms | 0.07% | 0.09 ms | 0.5% |
+| Hole | 0.012 ms | 0.07% | 0.10 ms | 0.6% |
+| Magic hole | 0.025 ms | 0.15% | 0.20 ms | 1.2% |
 
 With 16 units on the lane, Water takes 0.13 ms a lane and Snow 0.034 ms; Heatmap and Hole cost the
 same. The times grow with a slower graphics card in proportion: on a card a fifth as fast, Water on

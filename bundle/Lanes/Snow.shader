@@ -4,14 +4,15 @@
 // fraction, from the plugin's gaits.py; a unit of a type given none walks). A unit on foot ploughs
 // a ragged path and leaves a footprint each stride, left and right in turn. A rolling unit cuts a
 // rut under each wheel (three wheels, two in front and one centred at the back, or a cart's four)
-// or a tank's two tracks, tread bars across them. A slithering unit leaves a smooth
-// trough as wide as its body (a snake), its two hands' prints each stride and the groove of the
-// tail it drags behind (a crawler), or one thin groove (a body standing on a spike). A rolling or
-// slithering unit standing still faces down the lane. Falling snow fills the trails back slowly
-// (_Refill a second). Out of a fight (_Phase 0) the lane is fresh snow. Flying units leave no
-// trace. g and b keep the shape of the wind-blown drifts SnowShow draws on top (their noise less
-// 0.5, from -0.5 to 0.5: g rounded down to a 1024th, b the rest in 1024ths, so a half float keeps
-// it), worked out on the first frame (a still 0) and kept since.
+// or a tank's two tracks, tread bars across them. A slithering unit leaves a smooth trough as wide
+// as its body (a snake), its two hands' prints each stride and the groove of the tail it drags
+// behind (a crawler), one thin groove (a body standing on a spike), or two smooth troughs where a
+// tank's tracks would run. A rolling or slithering unit standing still faces down the lane.
+// Falling snow fills the trails back slowly (_Refill a second). Out of a fight (_Phase 0) the lane
+// is fresh snow. Flying units leave no trace. g and b keep the shape of the wind-blown drifts
+// SnowShow draws on top (their noise less 0.5, from -0.5 to 0.5: g rounded down to a 1024th, b the
+// rest in 1024ths, so a half float keeps it), worked out on the first frame (a still 0) and kept
+// since.
 Shader "BetterLaneSkins/Snow"
 {
     Properties
@@ -54,6 +55,7 @@ Shader "BetterLaneSkins/Snow"
             #define SNAKE 5
             #define CLAWS 6
             #define SPIKE 7
+            #define TWIN 8
 
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
@@ -196,6 +198,19 @@ Shader "BetterLaneSkins/Snow"
                         cut = max(cut, stamp(p, b + f * 0.55 * R - s * 0.6 * R, f, hand));
                     }
                     return cut;
+                }
+                if (gait == TWIN)
+                {
+                    // Two smooth troughs, one each side where a tank's tracks would run, the body
+                    // laid out over 0.6 of its radius behind its centre and ahead.
+                    float tw = max(R * _TrackWidth, 1.2);
+                    float2 reach = f * R * 0.6;
+                    [unroll] for (int side = -1; side <= 1; side += 2)
+                    {
+                        float2 o = s * (0.55 * R * side);
+                        cut = max(cut, smoothstep(1.0, 0.15, segment(p, a + o - reach, b + o + reach) / tw));
+                    }
+                    return cut * _Slither;
                 }
                 // SPIKE: one thin groove.
                 float sp = max(R * _SpikeWidth, 0.9);
