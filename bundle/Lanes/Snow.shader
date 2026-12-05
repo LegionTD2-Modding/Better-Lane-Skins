@@ -7,7 +7,9 @@
 // or a tank's two tracks, tread bars across them. A slithering unit leaves a smooth trough as wide
 // as its body (a snake), its two hands' prints each stride and the groove of the tail it drags
 // behind (a crawler), one thin groove (a body standing on a spike), or two smooth troughs where a
-// tank's tracks would run. A rolling or slithering unit standing still faces down the lane.
+// tank's tracks would run. A big body steps: two feet set down wide of it, left and right in turn,
+// or six, three at a time (front and back on one side, the middle on the other). A rolling or
+// slithering unit standing still faces down the lane.
 // Falling snow fills the trails back slowly (_Refill a second). Out of a fight (_Phase 0) the lane
 // is fresh snow. Flying units leave no trace. g and b keep the shape of the wind-blown drifts
 // SnowShow draws on top (their noise less 0.5, from -0.5 to 0.5: g rounded down to a 1024th, b the
@@ -56,6 +58,8 @@ Shader "BetterLaneSkins/Snow"
             #define CLAWS 6
             #define SPIKE 7
             #define TWIN 8
+            #define WIDE_FEET 9
+            #define SIX_FEET 10
 
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
@@ -211,6 +215,23 @@ Shader "BetterLaneSkins/Snow"
                         cut = max(cut, smoothstep(1.0, 0.15, segment(p, a + o - reach, b + o + reach) / tw));
                     }
                     return cut * _Slither;
+                }
+                if (gait == WIDE_FEET || gait == SIX_FEET)
+                {
+                    // The feet wide of the body and sized for it. Two feet step each body radius
+                    // gone; six step each 1.8 radii, so that each side's prints, 0.6 radii ahead,
+                    // abreast and 0.6 behind, fall evenly spaced.
+                    if (speed < _Still) { return 0.0; }
+                    float side = stepped(k, speed / max(_Stride, gait == SIX_FEET ? 1.8 * R : R), dt);
+                    if (side == 0.0) { return 0.0; }
+                    float2 l = s * side;
+                    if (gait == WIDE_FEET)
+                    {
+                        return stamp(p, b + l * 0.65 * R, f, max(float2(0.32, 0.22) * R, float2(_FootSize * 1.5, _FootSize * 0.8)));
+                    }
+                    float2 foot = max(float2(0.24, 0.16) * R, float2(_FootSize * 1.2, _FootSize * 0.7));
+                    cut = max(stamp(p, b + f * 0.6 * R + l * 0.7 * R, f, foot), stamp(p, b - l * 0.7 * R, f, foot));
+                    return max(cut, stamp(p, b - f * 0.6 * R + l * 0.7 * R, f, foot));
                 }
                 // SPIKE: one thin groove.
                 float sp = max(R * _SpikeWidth, 0.9);

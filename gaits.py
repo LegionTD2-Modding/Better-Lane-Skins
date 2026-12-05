@@ -11,6 +11,8 @@ TRIKE, TRACKS, CART = 2, 3, 4
 # behind, a body standing on one spike, and two smooth trails side by side where a tank's tracks
 # would run.
 SNAKE, CLAWS, SPIKE, TWIN = 5, 6, 7, 8
+# Stepping, for big bodies: two feet set down wide of the body, and six feet, three at a time.
+WIDE_FEET, SIX_FEET = 9, 10
 
 ROLLING = {
     TRIKE: ["cursed_casket_unit_id", "cage_of_pain_unit_id", "iron_maiden_unit_id"],
@@ -37,6 +39,12 @@ SLITHERING = {
 }
 # How many times wider than its selection circle a unit's trail runs.
 WIDER = {"mimic_unit_id": 1.6}
+# Units that walk although the game hovers them.
+STEPPING = {
+    FEET: ["legion_king_unit_id"],
+    WIDE_FEET: ["maccabeus_unit_id"],
+    SIX_FEET: ["granddaddy_unit_id"],
+}
 # Units that float over the lane although the game walks them on foot. The game's own fliers and
 # hovering units (its move types `move_fly` and `move_hover`) fly too.
 FLOATING = [
@@ -46,7 +54,7 @@ FLOATING = [
 ]
 FLYING_MOVES = {"move_fly", "move_hover"}
 
-NAMED = {unit: gait for kinds in (ROLLING, SLITHERING) for gait, units in kinds.items() for unit in units}
+NAMED = {unit: gait for kinds in (ROLLING, SLITHERING, STEPPING) for gait, units in kinds.items() for unit in units}
 
 # The radius in map units of a unit's selection circle, by its type's selection scale, as the
 # game's Size class sets it (Natives, aag.Natives.Lib.Primitives.Size.SelectionRadius); the game

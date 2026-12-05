@@ -7,7 +7,8 @@ reaches the lane's walls, runs out onto a beach about a block and a half past th
 fades out towards the ends of the lane's skin, in rounded corners; the others fade out over a block
 above and below it. Flying and hovering units leave the water and the snow untouched, and so do
 the Seedling, the Chloropixie, the Golden Buckler, the Royal Guard, Yozora, the Lord Of Death, the
-Nightmare and the Ghost Knight.
+Nightmare and the Ghost Knight. The Granddaddy, Maccabeus and the Legion King hover in the game but
+walk on these skins.
 
 - **Water**: a sandy beach at each end of the lane, shelving down to the deepest water in the
   middle. Sand covers the bed near the beaches and between the stones of the lane's skin, which
@@ -44,8 +45,10 @@ Nightmare and the Ghost Knight.
   Mimic's wider still. The Quadrapus and the Giant Quadrapus leave two smooth troughs side by side,
   where a tank's tracks would run. Grarl, Ocean Templar, King Claw, Hydra and Hydraling leave the
   prints of their two hands and the groove of the tail they drag. Holy Avenger, Sovereign, Chained
-  Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw one thin groove. Snow
-  slowly falls back into the trails, and the lane is fresh again once the fight is over.
+  Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw one thin groove. Maccabeus
+  sets its two feet down wide of its body, left and right in turn, and the Granddaddy its six, three
+  at a time. Snow slowly falls back into the trails, and the lane is fresh again once the fight is
+  over.
 - **Hole**: the lane opens into a deep hole under the build grid, which stays drawn over it. Its
   walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it
   from where it stands, so moving it shows the walls.
