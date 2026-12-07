@@ -31,7 +31,8 @@ Material:
     m_Floats:
     - _DriftScale: 120
     - _FootSize: 2.2
-    - _Furrow: 0.7
+    - _Furrow: 0.12
+    - _Print: 0.5
     - _Refill: 0.01
     - _Spread: 1.2
     - _Stride: 7

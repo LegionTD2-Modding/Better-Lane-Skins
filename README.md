@@ -32,24 +32,26 @@ walk on these skins.
 - **Heatmap**: where each side's units stood and walked during the fight builds up heat, from
   blue to red, fading slowly. Each build phase clears it. Show both sides, only the attackers
   (waves and mercenaries), or only the lane's own fighters.
-- **Snow**: fresh snow on the lane, thinning out to nothing past the grid's ends. It takes the
-  winter map's colours: the blue of its fresh snow, a paler violet blue on trodden paths, and a
-  darker blue in the shade. In a fight, every unit leaves a trail in it by the way it moves and
-  piles the snow up along it. Where it is cleared, the lane shows through. A unit on foot ploughs a
-  path and leaves a footprint each stride. A vehicle cuts a rut under each wheel: three for the
-  Cursed Casket, the Cage Of Pain and the Iron Maiden (two in front and one centred at the back),
-  four for the Big Wig, the Dwarf Banker and the Siege Ram. Scrappy, Super Scrappy, Pulsebot, APS,
-  MPS, Millennium, the Doomsday Machine and the Drill Golem leave two tank tracks with tread bars
-  across them. The snake-like units (Sea Serpent, Deepcoiler, Priestess Of The Abyss, Azeria, Aqua
-  Spirit, Fire Elemental, Rogue Wave, Honeyflower, Deathcap, Slime Larva, Wileshroom, Banana Haven,
-  Banana Bunk, Blob, Sludge, Kobra, Carapace, Killer Slug, Snail, Giant Snail and Mimic) leave one
-  smooth trough as wide as their body, the Mimic's wider still. The Quadrapus and the Giant
-  Quadrapus leave two smooth troughs side by side, where a tank's tracks would run. Grarl, Ocean
-  Templar, King Claw, Hydra and Hydraling leave the prints of their two hands and the groove of the
-  tail they drag. Holy Avenger, Sovereign, Chained Fist, Oathbreaker and Oathbreaker Final Form
-  stand on a point and draw one thin groove. Maccabeus sets its two feet down wide of its body, left
-  and right in turn, and the Granddaddy its six, three at a time. Snow slowly falls back into the
-  trails, and the lane is fresh again once the fight is over.
+- **Snow**: a shallow layer of fresh snow on the lane, thinning out to nothing past the grid's ends.
+  It takes the blue of the winter map's snowy rocks, a violet tint on trodden paths and a darker
+  blue in the shade, with soft lumps (shaped after ambientCG's Snow010A, CC0). In a fight, every
+  unit leaves a trail in it by the way it moves, with a low rim of snow along it. Where the snow is
+  pressed deep, the lane shows through. A unit on foot treads a faint path and presses a shallow
+  footprint each stride. A vehicle cuts a rut under each wheel: three for the Cursed Casket, the
+  Cage Of Pain and the Iron Maiden (two in front and one centred at the back), four for the Big Wig,
+  the Dwarf Banker and the Siege Ram. Scrappy, Super Scrappy, Pulsebot, APS, MPS, Millennium, the
+  Doomsday Machine and the Drill Golem leave two tank tracks with tread bars across them. The
+  snake-like units (Sea Serpent, Deepcoiler, Priestess Of The Abyss, Azeria, Aqua Spirit, Fire
+  Elemental, Rogue Wave, Honeyflower, Deathcap, Slime Larva, Wileshroom, Banana Haven, Banana Bunk,
+  Blob, Sludge, Kobra, Carapace, Killer Slug, Snail, Giant Snail and Mimic) leave one smooth trough
+  as wide as their body, the Mimic's wider still. The Quadrapus and the Giant Quadrapus leave two
+  smooth troughs side by side, where a tank's tracks would run. Grarl, Ocean Templar, King Claw,
+  Hydra and Hydraling leave the prints of their two hands and the groove of the tail they drag. Holy
+  Avenger, Sovereign, Chained Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw
+  one thin groove. Maccabeus sets its two broad feet down under the edges of its body, left and
+  right in turn, and the Granddaddy the tips of its six legs, three at a time, well out from its
+  body. Steps fall a stride apart however fast a unit goes. Snow slowly falls back into the trails,
+  and the lane is fresh again once the fight is over.
 - **Hole**: the lane opens into a deep hole under the build grid, which stays drawn over it. Its
   walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it
   from where it stands, so moving it shows the walls.
