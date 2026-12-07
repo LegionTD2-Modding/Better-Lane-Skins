@@ -31,10 +31,12 @@ Material:
     m_Floats:
     - _BermStrength: 0.8
     - _BermWidth: 6
-    - _BlueTint: 0.5
-    - _Brightness: 0.88
+    - _Ambient: 0.6
+    - _Brightness: 1
     - _DriftAmount: 0.35
     - _Ground: 0.85
+    - _Mottle: 0.07
+    - _MottleSize: 18
     - _NormalStrength: 1
     - _Occlusion: 0.35
     - _Shadow: 0.8
@@ -45,4 +47,7 @@ Material:
     m_Colors:
     - _Block: {r: 0.04, g: 0.04, b: 0, a: 0}
     - _Grid: {r: 0, g: 0, b: 1, a: 1}
+    - _PackedColor: {r: 0.659, g: 0.698, b: 0.973, a: 1}
+    - _ShadeColor: {r: 0.682, g: 0.755, b: 0.871, a: 1}
+    - _SnowColor: {r: 0.68, g: 0.816, b: 1, a: 1}
   m_BuildTextureStacks: []

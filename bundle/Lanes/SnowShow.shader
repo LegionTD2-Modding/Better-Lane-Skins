@@ -1,9 +1,11 @@
 // Draws the snow over the lane's own skin from what Snow cleared (_MainTex r): a height field with
 // the cleared snow piled in berms along the paths and wind-shaped drifts on top (their shape in
-// _MainTex g and b), shaded top-down
-// with relief, cast shadows, a blue sky fill in the shade and the trenches, packed paths and
-// sparkles. Where the snow is cleared the lane's skin shows through. The layer lies over the lane's
-// build grid and thins out to nothing over a block above and below it.
+// _MainTex g and b), shaded top-down with relief, cast shadows, packed paths and sparkles. Its
+// colours are the winter map's own snow: the fresh snow of the map's ground (blue, mottled as that
+// texture is), its trodden snow on the paths and its darker blue in the shade. Flat fresh snow
+// comes out as that ground's colour, so the scene lights both alike. Where the snow is cleared the
+// lane's skin shows through. The layer lies over the lane's build grid and thins out to nothing
+// over a block above and below it.
 Shader "BetterLaneSkins/SnowShow"
 {
     Properties
@@ -18,10 +20,15 @@ Shader "BetterLaneSkins/SnowShow"
         _NormalStrength ("Normal strength", Float) = 1
         _Shadow ("Shadow", Float) = 0.8
         _Occlusion ("Occlusion", Float) = 0.35
-        _BlueTint ("Blue tint", Float) = 0.5
+        _SnowColor ("Fresh snow", Color) = (0.68, 0.816, 1, 1)
+        _PackedColor ("Trodden snow", Color) = (0.659, 0.698, 0.973, 1)
+        _ShadeColor ("Snow in the shade, over fresh snow", Color) = (0.682, 0.755, 0.871, 1)
+        _Ambient ("Light left in the shade", Float) = 0.6
+        _Mottle ("Mottling", Float) = 0.07
+        _MottleSize ("Mottle size in px", Float) = 18
         _Sparkle ("Sparkle", Float) = 0.6
         _Ground ("How much of the skin a cleared path shows", Float) = 0.85
-        _Brightness ("Brightness", Float) = 0.88
+        _Brightness ("Brightness", Float) = 1
         _Grid ("The build grid on the texture (ProLeak sets it)", Vector) = (0, 0, 1, 1)
         _Block ("One block on the texture (ProLeak sets it)", Vector) = (0.04, 0.04, 0, 0)
     }
@@ -39,7 +46,9 @@ Shader "BetterLaneSkins/SnowShow"
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
             float _LaneTime, _SnowDepth, _BermStrength, _BermWidth, _DriftAmount;
-            float _SunAzimuth, _SunElevation, _NormalStrength, _Shadow, _Occlusion, _BlueTint, _Sparkle, _Ground, _Brightness;
+            float _SunAzimuth, _SunElevation, _NormalStrength, _Shadow, _Occlusion, _Sparkle, _Ground, _Brightness;
+            float _Ambient, _Mottle, _MottleSize;
+            float4 _SnowColor, _PackedColor, _ShadeColor;
             float4 _Grid;
             float4 _Block;
 
@@ -51,6 +60,15 @@ Shader "BetterLaneSkins/SnowShow"
             }
 
             float hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+            // Smooth noise from 0 to 1, for the blotches the map's snow texture has.
+            float noise(float2 p)
+            {
+                float2 c = floor(p);
+                float2 f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(hash(c), hash(c + float2(1.0, 0.0)), f.x), lerp(hash(c + float2(0.0, 1.0)), hash(c + float2(1.0, 1.0)), f.x), f.y);
+            }
 
             float2 uvOf(float2 p) { return float2(p.x, _MainTex_TexelSize.w - p.y) * _MainTex_TexelSize.xy; }
 
@@ -119,14 +137,16 @@ Shader "BetterLaneSkins/SnowShow"
                     if (ray >= tallest) { break; }
                     occ = max(occ, smoothstep(0.0, 2.0, H(p + ld * t) - ray));
                 }
+                // 1 where flat snow faces the sun as the lane does; the scene adds its own light.
                 float lit = diff * (1.0 - _Shadow * occ) / max(se, 0.25);
                 float ao = 1.0 - _Occlusion * saturate(T * (1.0 - 0.5 * B) * 1.2);
 
-                float3 sun = float3(1.0, 0.97, 0.92);
-                float3 sky = lerp(float3(0.84, 0.87, 0.92), float3(0.62, 0.76, 1.05), _BlueTint);
-                float3 albedo = lerp(float3(0.98, 0.985, 1.0), float3(0.90, 0.93, 0.98), T * 0.85);
-                albedo *= 0.975 + 0.05 * hash(floor(p * 0.5) + 3.1);
-                float3 col = albedo * (sun * lit * 0.38 + sky * ao * 0.72);
+                float mottle = noise(p / max(_MottleSize, 1.0)) * 0.65 + noise(p / max(_MottleSize, 1.0) * 2.7 + 5.2) * 0.35;
+                float3 albedo = lerp(_SnowColor.rgb, _PackedColor.rgb, T * 0.85);
+                albedo *= 1.0 + _Mottle * (mottle - 0.5) * 2.0 + 0.025 * (hash(floor(p * 0.5) + 3.1) - 0.5);
+                float shade = saturate(1.0 - lit);
+                float3 light = lerp(float3(1.0, 1.0, 1.0), _ShadeColor.rgb, shade) * (_Ambient + (1.0 - _Ambient) * lit);
+                float3 col = albedo * light * ao;
 
                 // Packed snow gets a faint sheen.
                 float sheen = pow(max(reflect(-L, n).z, 0.0), 30.0);
@@ -137,7 +157,7 @@ Shader "BetterLaneSkins/SnowShow"
                 if (hs >= 0.97)
                 {
                     float tw = pow(max(sin(_LaneTime * (1.5 + hs * 4.0) + hs * 80.0), 0.0), 24.0);
-                    col += tw * _Sparkle * lit * (1.0 - 0.8 * T) * 1.5;
+                    col += tw * _Sparkle * lit * (1.0 - 0.8 * T) * 1.5 * float3(0.9, 0.95, 1.0);
                 }
 
                 float layer = onGrid(i.uv.y);
