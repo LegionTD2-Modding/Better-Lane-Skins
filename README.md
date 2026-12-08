@@ -32,7 +32,7 @@ walk on these skins.
 - **Heatmap**: where each side's units stood and walked during the fight builds up heat, from
   blue to red, fading slowly. Each build phase clears it. Show both sides, only the attackers
   (waves and mercenaries), or only the lane's own fighters.
-- **Snow**: a shallow layer of fresh snow on the lane, thinning out to nothing past the grid's ends.
+- **Snow**: a shallow layer of fresh snow on the lane, ending past the grid in an uneven edge.
   It takes the colour of the winter map's snow, with its whiter and bluer patches, a violet tint
   where it is trodden and a darker blue in the shade, with soft lumps (shaped after ambientCG's
   Snow010A, CC0). In a fight, every unit leaves a trail in it by the way it moves, with a low rim of
@@ -48,9 +48,10 @@ walk on these skins.
   smooth troughs side by side, where a tank's tracks would run. Grarl, Ocean Templar, King Claw,
   Hydra and Hydraling leave the prints of their two hands and the groove of the tail they drag. Holy
   Avenger, Sovereign, Chained Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw
-  one thin groove. Maccabeus sets its two clawed feet down under its sides, left and right in turn,
-  and the Granddaddy walks on the tips of its six legs as an insect does, three at a time (the front
-  and back legs of one side with the middle leg of the other). Steps fall a stride apart however fast a unit goes. Snow slowly falls back into the trails,
+  one thin groove. Maccabeus sets its two three-toed feet down under its sides, left and right in
+  turn, and the Granddaddy walks on the tips of its six legs as an insect does, three at a time (the
+  front and back legs of one side with the middle leg of the other), each leg landing by the print
+  of the leg ahead of it. Steps fall a stride apart however fast a unit goes. Snow slowly falls back into the trails,
   and the lane is fresh again once the fight is over.
 - **Hole**: the lane opens into a deep hole under the build grid, which stays drawn over it. Its
   walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it

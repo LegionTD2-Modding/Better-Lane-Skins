@@ -8,9 +8,10 @@
 // tracks, tread bars across them. A slithering unit leaves a smooth trough as wide as its body (a
 // snake), its two hands' prints each stride and the groove of the tail it drags behind (a
 // crawler), one thin groove (a body standing on a spike), or two smooth troughs where a tank's
-// tracks would run. A big body steps: two clawed feet under its sides, left and right in turn, or
-// six legs reaching out from it in two tripods (the front and back legs of one side with the
-// middle leg of the other, then the other three). Steps fall a stride apart along the way a unit
+// tracks would run. A big body steps: two three-toed feet under its sides, left and right in
+// turn, or six legs reaching out from it in two tripods (the front and back legs of one side with
+// the middle leg of the other, then the other three), each leg setting down where the leg ahead
+// of it stood. Steps fall a stride apart along the way a unit
 // walks, however its speed changes. A rolling or slithering unit standing still faces down the
 // lane.
 // Falling snow fills the trails back slowly (_Refill a second). Out of a fight (_Phase 0) the lane
@@ -136,18 +137,29 @@ Shader "BetterLaneSkins/Snow"
                 return smoothstep(1.0, 0.6, length(l / size));
             }
 
-            // A clawed foot at `at` facing f, for a body R px in radius: a broad pad and three claws
-            // fanned ahead of it.
+            // A toe from a to b, w0 px in half width at a, tapering to w1 at its tip.
+            float toe(float2 p, float2 a, float2 b, float w0, float w1)
+            {
+                float2 ab = b - a;
+                float along = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+                float w = lerp(w0, w1, along);
+                return smoothstep(w, w * 0.5, length(p - a - ab * along));
+            }
+
+            // A three-toed foot whose heel is at `at`, facing f, for a body R px in radius: a small
+            // heel and three long toes tapering to a point, the middle one straight ahead and the
+            // others 35 degrees out, shorter.
             float clawed(float2 p, float2 at, float2 f, float R)
             {
                 float2 s = float2(-f.y, f.x);
-                float2 pad = max(float2(0.2, 0.18) * R, float2(_FootSize, _FootSize * 0.9));
-                float cut = stamp(p, at, f, pad);
-                float w = max(0.06 * R, 0.9);
-                [unroll] for (int c = -1; c <= 1; c++)
+                float cut = stamp(p, at, f, max(float2(0.16, 0.15) * R, float2(_FootSize, _FootSize)));
+                float w0 = max(0.09 * R, 1.1);
+                float w1 = max(0.025 * R, 0.5);
+                cut = max(cut, toe(p, at, at + f * 0.75 * R, w0, w1));
+                [unroll] for (int c = -1; c <= 1; c += 2)
                 {
-                    float2 dir = normalize(f + s * (0.45 * c));
-                    cut = max(cut, smoothstep(w, w * 0.4, segment(p, at + dir * pad.x * 0.6, at + dir * (pad.x + 0.3 * R))));
+                    float2 dir = f * 0.819 + s * (0.574 * c);
+                    cut = max(cut, toe(p, at, at + dir * 0.6 * R, w0, w1));
                 }
                 return cut;
             }
@@ -244,19 +256,21 @@ Shader "BetterLaneSkins/Snow"
                 }
                 if (gait == WIDE_FEET || gait == SIX_FEET)
                 {
-                    // Two clawed feet under the body's sides, 0.55 radii out, step each body radius
-                    // gone. Six leg tips step in two tripods each two radii: the front and back
-                    // legs 0.55 radii ahead and behind and 0.85 out, the middle leg 0.95 out on the
-                    // other side. A tripod's prints lie within 1.1 radii along the way, so each
-                    // step's triangle stands apart from the next.
+                    // Two three-toed feet under the body's sides, 0.6 radii out, their heels 0.35
+                    // radii behind its centre, step each body radius gone. Six leg tips step in two
+                    // tripods each 0.6 radii (S): the front leg S ahead and 0.85 radii out, the back
+                    // leg 0.9 S behind and 0.8 out, the middle leg 0.95 out on the other side. Each
+                    // side's middle leg then sets down by the print its front leg left a step
+                    // before, and its back leg by the middle one's, as an insect's legs do.
                     if (speed < _Still) { return t; }
-                    float side = stepped(k, a, b, max(_Stride, gait == SIX_FEET ? 2.0 * R : R));
+                    float S = 0.6 * R;
+                    float side = stepped(k, a, b, max(_Stride, gait == SIX_FEET ? S : R));
                     if (side == 0.0) { return t; }
                     float2 l = s * side;
-                    if (gait == WIDE_FEET) { return press(t, clawed(p, b + l * 0.55 * R, f, R) * _Print); }
+                    if (gait == WIDE_FEET) { return press(t, clawed(p, b - f * 0.35 * R + l * 0.6 * R, f, R) * _Print); }
                     float2 tip = max(float2(0.11, 0.08) * R, float2(_FootSize * 0.8, _FootSize * 0.6));
-                    cut = max(stamp(p, b + f * 0.55 * R + l * 0.85 * R, f, tip), stamp(p, b - l * 0.95 * R, f, tip));
-                    return press(t, max(cut, stamp(p, b - f * 0.55 * R + l * 0.85 * R, f, tip)) * _Print);
+                    cut = max(stamp(p, b + f * S + l * 0.85 * R, f, tip), stamp(p, b - l * 0.95 * R, f, tip));
+                    return press(t, max(cut, stamp(p, b - f * 0.9 * S + l * 0.8 * R, f, tip)) * _Print);
                 }
                 // SPIKE: one thin groove.
                 float sp = max(R * _SpikeWidth, 0.9);

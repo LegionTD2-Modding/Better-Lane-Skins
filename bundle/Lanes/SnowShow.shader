@@ -4,8 +4,8 @@
 // shadows. The snow is the winter map's: its blue, with the map snow's whiter and bluer blotches a
 // few map units across. Trodden snow is a little more violet, and snow trodden again and again
 // turns to grey, lumpy slush. The shade is a darker blue. The lumps make the edges ragged: of the
-// prints, and of the layer, which lies over the lane's build grid and thins out to nothing over a
-// block above and below it.
+// prints, and of the layer, which lies over the lane's build grid and ends past it in an uneven
+// edge, in bays and tongues.
 Shader "BetterLaneSkins/SnowShow"
 {
     Properties
@@ -59,18 +59,6 @@ Shader "BetterLaneSkins/SnowShow"
             float4 _Grid;
             float4 _Block;
 
-            // 1 over the lane's build grid, down to 0 a block above and below it.
-            float onGrid(float v)
-            {
-                float b = max(_Block.y, 1e-3);
-                return smoothstep(_Grid.y - b, _Grid.y, v) * (1.0 - smoothstep(_Grid.w, _Grid.w + b, v));
-            }
-
-            float2 uvOf(float2 p) { return float2(p.x, _MainTex_TexelSize.w - p.y) * _MainTex_TexelSize.xy; }
-
-            // The lumps' height at a texture point, 0 to 1 about 0.5.
-            float lump(float2 uv) { return tex2Dlod(_Lumps, float4(uv / max(_Block.xy * _LumpTile, 1e-4), 0.0, 0.0)).r; }
-
             float hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 
             float vnoise(float2 p)
@@ -80,6 +68,30 @@ Shader "BetterLaneSkins/SnowShow"
                 float2 u = f * f * (3.0 - 2.0 * f);
                 return lerp(lerp(hash(i), hash(i + float2(1, 0)), u.x), lerp(hash(i + float2(0, 1)), hash(i + float2(1, 1)), u.x), u.y);
             }
+
+            // Noise from 0 to 1 over three scales, the widest one unit of q across.
+            float fbm3(float2 q)
+            {
+                return (0.55 * vnoise(q) + 0.3 * vnoise(q * 2.7 + 3.1) + 0.15 * vnoise(q * 7.3 + 9.4));
+            }
+
+            // 1 over the lane's build grid, down to 0 past its ends. Each end of the layer wanders
+            // from half a block inside the grid to two blocks out of it, in bays and tongues a few
+            // blocks across, its edge soft.
+            float onGrid(float2 uv)
+            {
+                float2 b = max(_Block.xy, 1e-3);
+                float2 q = float2(uv.x / b.x, uv.y / b.y);
+                float top = _Grid.y - b.y * (2.5 * fbm3(float2(q.x * 0.45, 1.7)) - 0.5);
+                float bottom = _Grid.w + b.y * (2.5 * fbm3(float2(q.x * 0.45, 8.3)) - 0.5);
+                float soft = b.y * 0.6;
+                return smoothstep(top - soft, top + soft, uv.y) * (1.0 - smoothstep(bottom - soft, bottom + soft, uv.y));
+            }
+
+            float2 uvOf(float2 p) { return float2(p.x, _MainTex_TexelSize.w - p.y) * _MainTex_TexelSize.xy; }
+
+            // The lumps' height at a texture point, 0 to 1 about 0.5.
+            float lump(float2 uv) { return tex2Dlod(_Lumps, float4(uv / max(_Block.xy * _LumpTile, 1e-4), 0.0, 0.0)).r; }
 
             // The blotches at a texture point, 0 (bluer) to 1 (whiter).
             float blotch(float2 uv)
@@ -120,7 +132,7 @@ Shader "BetterLaneSkins/SnowShow"
                 float drift = 1.0 + _DriftAmount * (state.g + state.b / 1024.0) * 2.0;
                 float berm = max(near - cleared, 0.0) * _BermStrength;
                 float lumps = _LumpHeight * (lump(uv) - 0.5) * 2.0 * (1.0 - cleared) + _SlushHeight * (lump(uv * 2.7) - 0.5) * 2.0 * max(mush, slush(cleared));
-                return (_SnowDepth * ((1.0 - cleared) * drift + berm) + lumps) * onGrid(uv.y);
+                return (_SnowDepth * ((1.0 - cleared) * drift + berm) + lumps) * onGrid(uv);
             }
 
             float H(float2 p)
@@ -176,8 +188,8 @@ Shader "BetterLaneSkins/SnowShow"
                 float3 light = lerp(float3(1.0, 1.0, 1.0), _ShadeColor.rgb, shade) * (_Ambient + (1.0 - _Ambient) * lit);
                 float3 col = albedo * light * ao;
 
-                float layer = onGrid(i.uv.y);
-                layer = saturate(layer + (_Ragged * 0.6 * stray + 1.2 * (patch - 0.5)) * layer * (1.0 - layer));
+                float layer = onGrid(i.uv);
+                layer = saturate(layer + (_Ragged * 0.3 * stray + 1.6 * (patch - 0.5)) * layer * (1.0 - layer));
                 return float4(min(col * _Brightness, 1.0), smoothstep(0.0, 0.6, layer));
             }
             ENDCG
