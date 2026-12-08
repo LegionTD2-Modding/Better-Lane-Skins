@@ -1,10 +1,11 @@
-// Draws the snow over the lane's own skin from what Snow cleared (_MainTex r): a shallow height
-// field with low rims along the paths, wind-shaped drifts (their shape in _MainTex g and b) and
+// Draws the snow over the lane's own skin from what Snow pressed (_MainTex r): a shallow height
+// field with low rims round the prints, wind-shaped drifts (their shape in _MainTex g and b) and
 // small lumps (_Lumps, a height map tiled over the lane), shaded top-down with relief and cast
-// shadows. The snow is the blue of the winter map's snowy rocks, trodden snow a little more violet
-// and the shade a darker blue. The lumps make the edges ragged: of the cleared paths, where the
-// lane's skin shows through once the snow is pressed deep, and of the layer, which lies over the
-// lane's build grid and thins out to nothing over a block above and below it.
+// shadows. The snow is the winter map's: its blue, with the map snow's whiter and bluer blotches a
+// few map units across. Trodden snow is a little more violet, and snow trodden again and again
+// turns to grey, lumpy slush. The shade is a darker blue. The lumps make the edges ragged: of the
+// prints, and of the layer, which lies over the lane's build grid and thins out to nothing over a
+// block above and below it.
 Shader "BetterLaneSkins/SnowShow"
 {
     Properties
@@ -22,13 +23,18 @@ Shader "BetterLaneSkins/SnowShow"
         _Lumps ("Snow lumps, a height map", 2D) = "gray" {}
         _LumpTile ("Lumps tile in map units", Float) = 6
         _LumpHeight ("Lump height in px", Float) = 0.5
-        _SnowColor ("Fresh snow", Color) = (0.42, 0.53, 0.735, 1)
-        _PackedColor ("Trodden snow", Color) = (0.407, 0.453, 0.715, 1)
+        _SnowColor ("Fresh snow", Color) = (0.57, 0.715, 1, 1)
+        _PackedColor ("Trodden snow", Color) = (0.55, 0.615, 0.966, 1)
+        _SlushColor ("Slush", Color) = (0.47, 0.525, 0.8, 1)
+        _SlushFrom ("Pressed from which it turns to slush", Float) = 0.6
+        _SlushHeight ("Slush lump height in px", Float) = 0.8
+        _MushFrom ("Pressed round about from which prints run together", Float) = 0.25
         _Mottle ("Lump tops lighter by", Float) = 0.08
+        _Blotch ("Blotches, how far the colour strays", Float) = 0.09
+        _BlotchScale ("Blotch size in map units", Float) = 2.5
         _ShadeColor ("Snow in the shade, over fresh snow", Color) = (0.682, 0.755, 0.871, 1)
         _Ambient ("Light left in the shade", Float) = 0.6
         _Ragged ("Edges ragged with the lumps", Float) = 0.4
-        _Ground ("How much of the skin a cleared path shows", Float) = 0.85
         _Brightness ("Brightness", Float) = 1
         _Grid ("The build grid on the texture (ProLeak sets it)", Vector) = (0, 0, 1, 1)
         _Block ("One block on the texture (ProLeak sets it)", Vector) = (0.04, 0.04, 0, 0)
@@ -47,9 +53,9 @@ Shader "BetterLaneSkins/SnowShow"
             sampler2D _MainTex, _Lumps;
             float4 _MainTex_TexelSize;
             float _SnowDepth, _BermStrength, _BermWidth, _DriftAmount;
-            float _SunAzimuth, _SunElevation, _NormalStrength, _Shadow, _Occlusion, _Ground, _Brightness;
-            float _Ambient, _LumpTile, _LumpHeight, _Mottle, _Ragged;
-            float4 _SnowColor, _PackedColor, _ShadeColor;
+            float _SunAzimuth, _SunElevation, _NormalStrength, _Shadow, _Occlusion, _Brightness;
+            float _Ambient, _LumpTile, _LumpHeight, _Mottle, _Ragged, _SlushFrom, _SlushHeight, _MushFrom, _Blotch, _BlotchScale;
+            float4 _SnowColor, _PackedColor, _SlushColor, _ShadeColor;
             float4 _Grid;
             float4 _Block;
 
@@ -65,7 +71,27 @@ Shader "BetterLaneSkins/SnowShow"
             // The lumps' height at a texture point, 0 to 1 about 0.5.
             float lump(float2 uv) { return tex2Dlod(_Lumps, float4(uv / max(_Block.xy * _LumpTile, 1e-4), 0.0, 0.0)).r; }
 
-            // How much is cleared around a point, the snow pushed there from the path beside it.
+            float hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+            float vnoise(float2 p)
+            {
+                float2 i = floor(p);
+                float2 f = frac(p);
+                float2 u = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(hash(i), hash(i + float2(1, 0)), u.x), lerp(hash(i + float2(0, 1)), hash(i + float2(1, 1)), u.x), u.y);
+            }
+
+            // The blotches at a texture point, 0 (bluer) to 1 (whiter).
+            float blotch(float2 uv)
+            {
+                float2 q = uv / max(_Block.xy * _BlotchScale, 1e-4);
+                return saturate(0.5 + 1.2 * (0.65 * vnoise(q) + 0.35 * vnoise(q * 2.3 + 7.1) - 0.5));
+            }
+
+            // How far the snow is trodden to slush, 0 to 1, from how much it is pressed.
+            float slush(float pressed) { return smoothstep(_SlushFrom, min(_SlushFrom + 0.3, 1.0), pressed); }
+
+            // How much is pressed around a point, the snow pushed there from the path beside it.
             float around(float2 uv)
             {
                 float2 texel = _MainTex_TexelSize.xy;
@@ -81,16 +107,19 @@ Shader "BetterLaneSkins/SnowShow"
                 return b / 16.0;
             }
 
-            // The snow's height in px at a point (y down): the cleared paths, their berms, the drifts.
+            // The snow's height in px at a point (y down): the prints, their rims, the drifts, the
+            // lumps of fresh snow and of slush.
             float height(float2 p, out float cleared, out float near)
             {
                 float2 uv = uvOf(p);
                 float3 state = tex2Dlod(_MainTex, float4(uv, 0.0, 0.0)).rgb;
-                cleared = state.r;
                 near = around(uv);
+                // Where the snow round about is trodden to slush, the prints in it run together.
+                float mush = smoothstep(_MushFrom, _MushFrom * 2.0, near);
+                cleared = lerp(state.r, near, mush);
                 float drift = 1.0 + _DriftAmount * (state.g + state.b / 1024.0) * 2.0;
                 float berm = max(near - cleared, 0.0) * _BermStrength;
-                float lumps = _LumpHeight * (lump(uv) - 0.5) * 2.0 * (1.0 - cleared);
+                float lumps = _LumpHeight * (lump(uv) - 0.5) * 2.0 * (1.0 - cleared) + _SlushHeight * (lump(uv * 2.7) - 0.5) * 2.0 * max(mush, slush(cleared));
                 return (_SnowDepth * ((1.0 - cleared) * drift + berm) + lumps) * onGrid(uv.y);
             }
 
@@ -120,7 +149,7 @@ Shader "BetterLaneSkins/SnowShow"
                 // climbs above the tallest snow there can be: deep, drifted and piled in a berm.
                 float slope = se / max(ce, 0.05);
                 float reach = clamp(_SnowDepth * 2.0 / slope, 3.0, 40.0);
-                float tallest = _SnowDepth * (1.0 + abs(_DriftAmount) + max(_BermStrength, 0.0)) + abs(_LumpHeight);
+                float tallest = _SnowDepth * (1.0 + abs(_DriftAmount) + max(_BermStrength, 0.0)) + abs(_LumpHeight) + abs(_SlushHeight);
                 float occ = 0.0;
                 [loop] for (int k = 1; k <= 8; k++)
                 {
@@ -136,18 +165,20 @@ Shader "BetterLaneSkins/SnowShow"
                 // The lumps here, and how far they stray from their mean (about -1 to 1), to ragged
                 // the edges by.
                 float here = lump(uvOf(p));
-                float blotch = (here - 0.5) * 6.0;
-                float trodden = saturate(T + _Ragged * blotch * T * (1.0 - T));
+                float stray = (here - 0.5) * 6.0;
+                float trodden = saturate(T + _Ragged * stray * T * (1.0 - T));
 
-                float3 albedo = lerp(_SnowColor.rgb, _PackedColor.rgb, trodden * 0.85) * (1.0 + _Mottle * (here - 0.5) * 2.0);
+                float patch = blotch(uvOf(p));
+                float3 tint = lerp(1.0 - _Blotch * float3(1.05, 0.95, 0.0), 1.0 + _Blotch * float3(0.9, 0.8, 0.0), patch);
+                float3 albedo = lerp(lerp(_SnowColor.rgb * tint, _PackedColor.rgb, saturate(trodden * 1.6)), _SlushColor.rgb, slush(trodden));
+                albedo *= 1.0 + _Mottle * (here - 0.5) * 2.0;
                 float shade = saturate(1.0 - lit);
                 float3 light = lerp(float3(1.0, 1.0, 1.0), _ShadeColor.rgb, shade) * (_Ambient + (1.0 - _Ambient) * lit);
                 float3 col = albedo * light * ao;
 
                 float layer = onGrid(i.uv.y);
-                layer = saturate(layer + _Ragged * 0.6 * blotch * layer * (1.0 - layer));
-                // The skin shows only where the snow is pressed past half its depth.
-                return float4(min(col * _Brightness, 1.0), saturate(1.0 - _Ground * smoothstep(0.45, 1.0, trodden)) * smoothstep(0.0, 0.6, layer));
+                layer = saturate(layer + (_Ragged * 0.6 * stray + 1.2 * (patch - 0.5)) * layer * (1.0 - layer));
+                return float4(min(col * _Brightness, 1.0), smoothstep(0.0, 0.6, layer));
             }
             ENDCG
         }

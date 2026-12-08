@@ -31,10 +31,11 @@ Material:
     m_Floats:
     - _DriftScale: 120
     - _FootSize: 2.2
-    - _Furrow: 0.12
     - _Print: 0.5
+    - _Trample: 0.1
+    - _TrampleSize: 3
     - _Refill: 0.01
-    - _Spread: 1.2
+    - _Spread: 0.55
     - _Stride: 7
     m_Colors: []
   m_BuildTextureStacks: []

@@ -1,17 +1,18 @@
-// The snow each unit clears from the lane during a fight, kept from frame to frame (feedback): r
-// is how much is cleared, 0 to 1. Each unit clears it by its gait, from where it stood the frame
+// The snow each unit presses on the lane during a fight, kept from frame to frame (feedback): r
+// is how much is pressed, 0 to 1. Each unit presses it by its gait, from where it stood the frame
 // before to where it stands (_UnitsInfo w: the gait, with its body's radius in map units as the
 // fraction, from the plugin's gaits.py; a unit of a type given none walks). The snow is shallow:
-// a unit on foot treads a faint path and presses a shallow footprint each stride, left and right
-// in turn. A rolling unit cuts a
-// rut under each wheel (three wheels, two in front and one centred at the back, or a cart's four)
-// or a tank's two tracks, tread bars across them. A slithering unit leaves a smooth trough as wide
-// as its body (a snake), its two hands' prints each stride and the groove of the tail it drags
-// behind (a crawler), one thin groove (a body standing on a spike), or two smooth troughs where a
-// tank's tracks would run. A big body steps: two feet set down wide of it, left and right in turn,
-// or six legs reaching out from it, three at a time (front and back on one side, the middle on the
-// other). Steps fall a stride apart along the way a unit walks, however its speed changes. A
-// rolling or slithering unit standing still faces down the lane.
+// a unit on foot presses a footprint each stride, left and right of its way in turn, and the snow
+// round it a little. Prints add up: where many steps fall, the snow is trodden to slush. A rolling unit cuts a rut under each
+// wheel (three wheels, two in front and one centred at the back, or a cart's four) or a tank's two
+// tracks, tread bars across them. A slithering unit leaves a smooth trough as wide as its body (a
+// snake), its two hands' prints each stride and the groove of the tail it drags behind (a
+// crawler), one thin groove (a body standing on a spike), or two smooth troughs where a tank's
+// tracks would run. A big body steps: two clawed feet under its sides, left and right in turn, or
+// six legs reaching out from it in two tripods (the front and back legs of one side with the
+// middle leg of the other, then the other three). Steps fall a stride apart along the way a unit
+// walks, however its speed changes. A rolling or slithering unit standing still faces down the
+// lane.
 // Falling snow fills the trails back slowly (_Refill a second). Out of a fight (_Phase 0) the lane
 // is fresh snow. Flying units leave no trace. g and b keep the shape of the wind-blown drifts
 // SnowShow draws on top (their noise less 0.5, from -0.5 to 0.5: g rounded down to a 1024th, b the
@@ -22,9 +23,10 @@ Shader "BetterLaneSkins/Snow"
     Properties
     {
         _MainTex ("Last frame", 2D) = "black" {}
-        _Spread ("Path half width, footprints", Float) = 1.2
-        _Furrow ("How deep a path is cleared, 0 to 1", Float) = 0.12
+        _Spread ("Footprints' spread either side of the way, in body radii", Float) = 0.55
         _Print ("How deep a footprint presses, 0 to 1", Float) = 0.5
+        _Trample ("How deep a step presses the snow round it, 0 to 1", Float) = 0.1
+        _TrampleSize ("Half width of the snow a step presses round it, in footprints", Float) = 3
         _FootSize ("Footprint size in px", Float) = 2.2
         _Stride ("Stride in px", Float) = 7
         _Rut ("How deep a wheel or a track clears, 0 to 1", Float) = 0.95
@@ -66,7 +68,7 @@ Shader "BetterLaneSkins/Snow"
 
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
-            float _Phase, _UnitCount, _Spread, _Furrow, _Print, _FootSize, _Stride, _Refill, _DriftScale;
+            float _Phase, _UnitCount, _Spread, _Print, _Trample, _TrampleSize, _FootSize, _Stride, _Refill, _DriftScale;
             float _Rut, _WheelWidth, _TrackWidth, _Tread, _Slither, _SnakeWidth, _TailWidth, _SpikeWidth, _Still;
             float4 _Units[MAX_UNITS];
             float4 _UnitsInfo[MAX_UNITS];
@@ -134,6 +136,25 @@ Shader "BetterLaneSkins/Snow"
                 return smoothstep(1.0, 0.6, length(l / size));
             }
 
+            // A clawed foot at `at` facing f, for a body R px in radius: a broad pad and three claws
+            // fanned ahead of it.
+            float clawed(float2 p, float2 at, float2 f, float R)
+            {
+                float2 s = float2(-f.y, f.x);
+                float2 pad = max(float2(0.2, 0.18) * R, float2(_FootSize, _FootSize * 0.9));
+                float cut = stamp(p, at, f, pad);
+                float w = max(0.06 * R, 0.9);
+                [unroll] for (int c = -1; c <= 1; c++)
+                {
+                    float2 dir = normalize(f + s * (0.45 * c));
+                    cut = max(cut, smoothstep(w, w * 0.4, segment(p, at + dir * pad.x * 0.6, at + dir * (pad.x + 0.3 * R))));
+                }
+                return cut;
+            }
+
+            // A print laid on the snow already pressed: prints add up.
+            float press(float t, float print) { return 1.0 - (1.0 - t) * (1.0 - print); }
+
             // The rut a wheel `w` px wide cuts at `at` in the unit's frame (along f, then across to
             // its left, s), rolled from a to b.
             float rut(float2 p, float2 a, float2 b, float2 f, float2 s, float2 at, float w)
@@ -142,9 +163,9 @@ Shader "BetterLaneSkins/Snow"
                 return smoothstep(w, w * 0.6, segment(p, a + o, b + o));
             }
 
-            // What a rolling or slithering unit clears at p, rolled from a to b along f (its left s),
-            // its body R px in radius.
-            float rolled(float gait, int k, float2 p, float2 a, float2 b, float2 f, float2 s, float R, float speed)
+            // What a rolling, slithering or stepping unit presses at p, from a to b along f (its left
+            // s), its body R px in radius, on snow pressed t already.
+            float rolled(float t, float gait, int k, float2 p, float2 a, float2 b, float2 f, float2 s, float R, float speed)
             {
                 float w = max(R * _WheelWidth, 1.0);
                 float cut = 0.0;
@@ -152,7 +173,7 @@ Shader "BetterLaneSkins/Snow"
                 {
                     cut = max(rut(p, a, b, f, s, float2(0.45, 0.62) * R, w), rut(p, a, b, f, s, float2(0.45, -0.62) * R, w));
                     cut = max(cut, rut(p, a, b, f, s, float2(-0.55, 0.0) * R, w));
-                    return cut * _Rut;
+                    return max(t, cut * _Rut);
                 }
                 if (gait == CART)
                 {
@@ -161,7 +182,7 @@ Shader "BetterLaneSkins/Snow"
                         cut = max(cut, rut(p, a, b, f, s, float2(0.5, 0.6 * side) * R, w));
                         cut = max(cut, rut(p, a, b, f, s, float2(-0.5, 0.6 * side) * R, w));
                     }
-                    return cut * _Rut;
+                    return max(t, cut * _Rut);
                 }
                 if (gait == TRACKS)
                 {
@@ -185,7 +206,7 @@ Shader "BetterLaneSkins/Snow"
                             cut = max(cut, smoothstep(0.9, 0.4, abs(dot(q, f))) * smoothstep(tw, tw * 0.7, abs(dot(q, s))));
                         }
                     }
-                    return cut * _Rut;
+                    return max(t, cut * _Rut);
                 }
                 if (gait == SNAKE)
                 {
@@ -193,20 +214,20 @@ Shader "BetterLaneSkins/Snow"
                     // behind its centre and a little ahead.
                     float sw = max(R * _SnakeWidth, 1.5);
                     float d = segment(p, a - f * R * 0.7, b + f * R * 0.4) / sw;
-                    return smoothstep(1.0, 0.15, d) * _Slither;
+                    return max(t, smoothstep(1.0, 0.15, d) * _Slither);
                 }
                 if (gait == CLAWS)
                 {
                     // The tail dragged behind the body, and both hands set down in front each stride.
                     float tail = max(R * _TailWidth, 1.0);
-                    cut = smoothstep(tail, tail * 0.5, segment(p, a - f * R * 1.0, b - f * R * 0.35)) * _Slither;
+                    t = max(t, smoothstep(tail, tail * 0.5, segment(p, a - f * R * 1.0, b - f * R * 0.35)) * _Slither);
                     if (speed >= _Still && stepped(k, a, b, max(_Stride, 1.0)) != 0.0)
                     {
                         float2 hand = max(float2(0.34, 0.3) * R, float2(_FootSize * 0.9, _FootSize * 0.8));
-                        cut = max(cut, stamp(p, b + f * 0.55 * R + s * 0.6 * R, f, hand) * _Print);
-                        cut = max(cut, stamp(p, b + f * 0.55 * R - s * 0.6 * R, f, hand) * _Print);
+                        cut = max(stamp(p, b + f * 0.55 * R + s * 0.6 * R, f, hand), stamp(p, b + f * 0.55 * R - s * 0.6 * R, f, hand));
+                        t = press(t, cut * _Print);
                     }
-                    return cut;
+                    return t;
                 }
                 if (gait == TWIN)
                 {
@@ -219,29 +240,27 @@ Shader "BetterLaneSkins/Snow"
                         float2 o = s * (0.55 * R * side);
                         cut = max(cut, smoothstep(1.0, 0.15, segment(p, a + o - reach, b + o + reach) / tw));
                     }
-                    return cut * _Slither;
+                    return max(t, cut * _Slither);
                 }
                 if (gait == WIDE_FEET || gait == SIX_FEET)
                 {
-                    // Two broad feet under the body's edges, 1.15 radii out, step each body radius
-                    // gone. Six leg tips reach out 1.3 radii (front and back, 0.95 ahead and
-                    // behind) and 1.5 (the middle) and step each 1.9 radii, so that each side's
-                    // prints fall evenly spaced.
-                    if (speed < _Still) { return 0.0; }
-                    float side = stepped(k, a, b, max(_Stride, gait == SIX_FEET ? 1.9 * R : R));
-                    if (side == 0.0) { return 0.0; }
+                    // Two clawed feet under the body's sides, 0.55 radii out, step each body radius
+                    // gone. Six leg tips step in two tripods each two radii: the front and back
+                    // legs 0.55 radii ahead and behind and 0.85 out, the middle leg 0.95 out on the
+                    // other side. A tripod's prints lie within 1.1 radii along the way, so each
+                    // step's triangle stands apart from the next.
+                    if (speed < _Still) { return t; }
+                    float side = stepped(k, a, b, max(_Stride, gait == SIX_FEET ? 2.0 * R : R));
+                    if (side == 0.0) { return t; }
                     float2 l = s * side;
-                    if (gait == WIDE_FEET)
-                    {
-                        return stamp(p, b + l * 1.15 * R, f, max(float2(0.3, 0.22) * R, float2(_FootSize * 1.5, _FootSize * 0.8))) * _Print;
-                    }
+                    if (gait == WIDE_FEET) { return press(t, clawed(p, b + l * 0.55 * R, f, R) * _Print); }
                     float2 tip = max(float2(0.11, 0.08) * R, float2(_FootSize * 0.8, _FootSize * 0.6));
-                    cut = max(stamp(p, b + f * 0.95 * R + l * 1.3 * R, f, tip), stamp(p, b - l * 1.5 * R, f, tip));
-                    return max(cut, stamp(p, b - f * 0.95 * R + l * 1.3 * R, f, tip)) * _Print;
+                    cut = max(stamp(p, b + f * 0.55 * R + l * 0.85 * R, f, tip), stamp(p, b - l * 0.95 * R, f, tip));
+                    return press(t, max(cut, stamp(p, b - f * 0.55 * R + l * 0.85 * R, f, tip)) * _Print);
                 }
                 // SPIKE: one thin groove.
                 float sp = max(R * _SpikeWidth, 0.9);
-                return smoothstep(sp, sp * 0.5, segment(p, a, b)) * _Rut;
+                return max(t, smoothstep(sp, sp * 0.5, segment(p, a, b)) * _Rut);
             }
 
             float4 frag(v2f_img i) : SV_Target
@@ -259,8 +278,6 @@ Shader "BetterLaneSkins/Snow"
                 float dt = min(unity_DeltaTime.x, 0.1);
                 float2 size = _MainTex_TexelSize.zw;
                 float t = max(last.r - _Refill * dt, 0.0);
-                // The paths' ragged edge, 0.85 to 1.15 of their width, worked out once a unit is near.
-                float ragged = 0.0;
                 int count = (int)_UnitCount;
                 [loop] for (int k = 0; k < MAX_UNITS; k++)
                 {
@@ -282,24 +299,20 @@ Shader "BetterLaneSkins/Snow"
                         float reach = R * 1.8 + speed * dt + 1.0;
                         if (dot(off, off) >= reach * reach) { continue; }
                         float2 f = speed >= _Still ? v / speed : float2(0.0, 1.0);
-                        t = max(t, rolled(gait, k, p, b - v * dt, b, f, float2(-f.y, f.x), R, speed));
+                        t = rolled(t, gait, k, p, b - v * dt, b, f, float2(-f.y, f.x), R, speed);
                         continue;
                     }
-                    float r0 = max(info.x * size.x * _Spread, 2.0);
-                    // Past the widest path from last frame's place, and past the farthest footprint,
-                    // the unit leaves this point alone.
-                    float far = max(r0 * 1.15 + speed * dt, r0 * 1.15 * 0.45 + _FootSize * 1.5);
-                    if (dot(off, off) >= far * far) { continue; }
-                    if (ragged == 0.0) { ragged = 1.0 + 0.2 * (vnoise(p * 0.12) - 0.5) + 0.1 * (vnoise(p * 0.45) - 0.5); }
-                    float r = r0 * ragged;
-                    // The path from last frame's place to this one's.
-                    t = max(t, smoothstep(r, r * 0.5, segment(p, b - v * dt, b)) * _Furrow);
-                    // A footprint as a stride is crossed, to the left and right of the path in turn.
-                    if (speed < 0.5) { continue; }
+                    // A footprint as a stride is crossed, to the left and right of the way in turn.
+                    float spread = max(info.x * size.x * _Spread, 1.0);
+                    float far = spread + _FootSize * 1.5 * max(_TrampleSize, 1.0) + 1.0;
+                    if (speed < 0.5 || dot(off, off) >= far * far) { continue; }
                     float side = stepped(k, b - v * dt, b, max(_Stride, 1.0));
                     if (side == 0.0) { continue; }
                     float2 f = v / speed;
-                    t = max(t, stamp(p, b + float2(-f.y, f.x) * side * r * 0.45, f, float2(_FootSize * 1.5, _FootSize * 0.8)) * _Print);
+                    float2 foot = b + float2(-f.y, f.x) * side * spread;
+                    float2 sole = float2(_FootSize * 1.5, _FootSize * 0.8);
+                    t = press(t, stamp(p, foot, f, sole) * _Print);
+                    t = press(t, smoothstep(1.0, 0.0, length(p - foot) / (sole.x * _TrampleSize)) * _Trample);
                 }
                 return float4(t, drift, 1);
             }

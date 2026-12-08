@@ -36,9 +36,10 @@ Material:
     - _BermStrength: 0.3
     - _BermWidth: 6
     - _Ambient: 0.6
+    - _Blotch: 0.09
+    - _BlotchScale: 2.5
     - _Brightness: 1
     - _DriftAmount: 0.35
-    - _Ground: 0.85
     - _LumpHeight: 0.5
     - _LumpTile: 6
     - _Mottle: 0.08
@@ -46,13 +47,17 @@ Material:
     - _Occlusion: 0.35
     - _Ragged: 0.4
     - _Shadow: 0.8
+    - _MushFrom: 0.25
+    - _SlushFrom: 0.6
+    - _SlushHeight: 0.8
     - _SnowDepth: 4
     - _SunAzimuth: 3.93
     - _SunElevation: 0.61
     m_Colors:
     - _Block: {r: 0.04, g: 0.04, b: 0, a: 0}
     - _Grid: {r: 0, g: 0, b: 1, a: 1}
-    - _PackedColor: {r: 0.407, g: 0.453, b: 0.715, a: 1}
+    - _PackedColor: {r: 0.55, g: 0.615, b: 0.966, a: 1}
     - _ShadeColor: {r: 0.682, g: 0.755, b: 0.871, a: 1}
-    - _SnowColor: {r: 0.42, g: 0.53, b: 0.735, a: 1}
+    - _SlushColor: {r: 0.47, g: 0.525, b: 0.8, a: 1}
+    - _SnowColor: {r: 0.57, g: 0.715, b: 1, a: 1}
   m_BuildTextureStacks: []

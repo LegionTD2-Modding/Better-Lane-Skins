@@ -33,11 +33,11 @@ walk on these skins.
   blue to red, fading slowly. Each build phase clears it. Show both sides, only the attackers
   (waves and mercenaries), or only the lane's own fighters.
 - **Snow**: a shallow layer of fresh snow on the lane, thinning out to nothing past the grid's ends.
-  It takes the blue of the winter map's snowy rocks, a violet tint on trodden paths and a darker
-  blue in the shade, with soft lumps (shaped after ambientCG's Snow010A, CC0). In a fight, every
-  unit leaves a trail in it by the way it moves, with a low rim of snow along it. Where the snow is
-  pressed deep, the lane shows through. A unit on foot treads a faint path and presses a shallow
-  footprint each stride. A vehicle cuts a rut under each wheel: three for the Cursed Casket, the
+  It takes the colour of the winter map's snow, with its whiter and bluer patches, a violet tint
+  where it is trodden and a darker blue in the shade, with soft lumps (shaped after ambientCG's
+  Snow010A, CC0). In a fight, every unit leaves a trail in it by the way it moves, with a low rim of
+  snow along it. A unit on foot presses a shallow footprint each stride. Where many steps fall, as
+  on a wave's way down the lane, the prints run together into grey, lumpy slush. A vehicle cuts a rut under each wheel: three for the Cursed Casket, the
   Cage Of Pain and the Iron Maiden (two in front and one centred at the back), four for the Big Wig,
   the Dwarf Banker and the Siege Ram. Scrappy, Super Scrappy, Pulsebot, APS, MPS, Millennium, the
   Doomsday Machine and the Drill Golem leave two tank tracks with tread bars across them. The
@@ -48,9 +48,9 @@ walk on these skins.
   smooth troughs side by side, where a tank's tracks would run. Grarl, Ocean Templar, King Claw,
   Hydra and Hydraling leave the prints of their two hands and the groove of the tail they drag. Holy
   Avenger, Sovereign, Chained Fist, Oathbreaker and Oathbreaker Final Form stand on a point and draw
-  one thin groove. Maccabeus sets its two broad feet down under the edges of its body, left and
-  right in turn, and the Granddaddy the tips of its six legs, three at a time, well out from its
-  body. Steps fall a stride apart however fast a unit goes. Snow slowly falls back into the trails,
+  one thin groove. Maccabeus sets its two clawed feet down under its sides, left and right in turn,
+  and the Granddaddy walks on the tips of its six legs as an insect does, three at a time (the front
+  and back legs of one side with the middle leg of the other). Steps fall a stride apart however fast a unit goes. Snow slowly falls back into the trails,
   and the lane is fresh again once the fight is over.
 - **Hole**: the lane opens into a deep hole under the build grid, which stays drawn over it. Its
   walls show the dirt it is dug through, darker with depth, down to black. The camera sees into it
