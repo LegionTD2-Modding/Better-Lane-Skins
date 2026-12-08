@@ -5,7 +5,7 @@
 // few map units across. Trodden snow is a little more violet, and snow trodden again and again
 // turns to grey, lumpy slush. The shade is a darker blue. The lumps make the edges ragged: of the
 // prints, and of the layer, which lies over the lane's build grid and ends past it in an uneven
-// edge, in bays and tongues.
+// edge, in bays and tongues, with round corners and clumps of snow along it.
 Shader "BetterLaneSkins/SnowShow"
 {
     Properties
@@ -76,16 +76,26 @@ Shader "BetterLaneSkins/SnowShow"
             }
 
             // 1 over the lane's build grid, down to 0 past its ends. Each end of the layer wanders
-            // from half a block inside the grid to two blocks out of it, in bays and tongues a few
-            // blocks across, its edge soft.
+            // from a third of a block inside the grid to a block out of it, in bays and tongues a few
+            // blocks across, and draws in from the lane's sides past the grid, so its corners are
+            // round. Near the edge the snow breaks up into clumps and bare patches.
             float onGrid(float2 uv)
             {
                 float2 b = max(_Block.xy, 1e-3);
                 float2 q = float2(uv.x / b.x, uv.y / b.y);
-                float top = _Grid.y - b.y * (2.5 * fbm3(float2(q.x * 0.45, 1.7)) - 0.5);
-                float bottom = _Grid.w + b.y * (2.5 * fbm3(float2(q.x * 0.45, 8.3)) - 0.5);
-                float soft = b.y * 0.6;
-                return smoothstep(top - soft, top + soft, uv.y) * (1.0 - smoothstep(bottom - soft, bottom + soft, uv.y));
+                // How far past each end, in blocks (below 0: over the grid).
+                float pastTop = (_Grid.y - uv.y) / b.y;
+                float pastBottom = (uv.y - _Grid.w) / b.y;
+                float reachTop = clamp(0.3 + 3.0 * (fbm3(float2(q.x * 0.5, 1.7)) - 0.5), -0.35, 1.0);
+                float reachBottom = clamp(0.3 + 3.0 * (fbm3(float2(q.x * 0.5, 8.3)) - 0.5), -0.35, 1.0);
+                float past = max(pastTop - reachTop, pastBottom - reachBottom);
+                // Past the grid the lane's walls end: the snow draws in from the texture's sides.
+                float side = min(uv.x, 1.0 - uv.x) / b.x;
+                float beyond = max(max(pastTop, pastBottom), 0.0);
+                float corner = beyond * saturate(1.0 - side / 2.5) * 3.0;
+                float inside = -(past + corner);
+                float clumps = 1.1 * (fbm3(q * 1.4 + 4.2) - 0.5) + 0.35 * (vnoise(q * 4.7 + 1.3) - 0.5);
+                return smoothstep(-0.08, 0.08, inside + clumps * saturate(1.0 - abs(inside) * 0.8));
             }
 
             float2 uvOf(float2 p) { return float2(p.x, _MainTex_TexelSize.w - p.y) * _MainTex_TexelSize.xy; }
@@ -189,8 +199,8 @@ Shader "BetterLaneSkins/SnowShow"
                 float3 col = albedo * light * ao;
 
                 float layer = onGrid(i.uv);
-                layer = saturate(layer + (_Ragged * 0.3 * stray + 1.6 * (patch - 0.5)) * layer * (1.0 - layer));
-                return float4(min(col * _Brightness, 1.0), smoothstep(0.0, 0.6, layer));
+                layer = saturate(layer + _Ragged * 0.3 * stray * layer * (1.0 - layer));
+                return float4(min(col * _Brightness, 1.0), smoothstep(0.1, 0.9, layer));
             }
             ENDCG
         }
