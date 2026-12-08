@@ -10,8 +10,8 @@
 // crawler), one thin groove (a body standing on a spike), or two smooth troughs where a tank's
 // tracks would run. A big body steps: two three-toed feet under its sides, left and right in
 // turn, or six legs reaching out from it in two tripods (the front and back legs of one side with
-// the middle leg of the other, then the other three), each leg setting down where the leg ahead
-// of it stood. Steps fall a stride apart along the way a unit
+// the middle leg of the other, then the other three), whose prints gather in threes along each
+// side. Steps fall a stride apart along the way a unit
 // walks, however its speed changes. A rolling or slithering unit standing still faces down the
 // lane.
 // Falling snow fills the trails back slowly (_Refill a second). Out of a fight (_Phase 0) the lane
@@ -116,17 +116,26 @@ Shader "BetterLaneSkins/Snow"
                 return length(p - a - ab * along);
             }
 
-            // Whether unit k sets a foot down going from a to b (px), one step each `stride` px:
-            // 1 and -1 in turn, else 0. The strides are counted along the lane, or across it for a
-            // unit going more across than along, so the steps keep their spacing at any speed.
-            float stepped(int k, float2 a, float2 b, float stride)
+            // The step unit k takes going from a to b (px), one each `stride` px, counted from the
+            // lane's edge; -1 when it takes none. The strides are counted along the lane, or across
+            // it for a unit going more across than along, so the steps keep their spacing at any
+            // speed.
+            float stepOf(int k, float2 a, float2 b, float stride)
             {
                 bool across = abs(b.x - a.x) > abs(b.y - a.y);
                 float phase = hash(float2(k, 3.7));
                 float now = (across ? b.x : b.y) / stride + phase;
                 float before = (across ? a.x : a.y) / stride + phase;
-                if (floor(now) == floor(before)) { return 0.0; }
-                return fmod(floor(max(now, before)), 2.0) < 0.5 ? 1.0 : -1.0;
+                if (floor(now) == floor(before)) { return -1.0; }
+                return floor(max(now, before));
+            }
+
+            // Whether unit k sets a foot down going from a to b: 1 and -1 in turn, else 0.
+            float stepped(int k, float2 a, float2 b, float stride)
+            {
+                float n = stepOf(k, a, b, stride);
+                if (n < 0.0) { return 0.0; }
+                return fmod(n, 2.0) < 0.5 ? 1.0 : -1.0;
             }
 
             // A print at `at`, its half length along f and half width across in `size`.
@@ -254,23 +263,36 @@ Shader "BetterLaneSkins/Snow"
                     }
                     return max(t, cut * _Slither);
                 }
-                if (gait == WIDE_FEET || gait == SIX_FEET)
+                if (gait == WIDE_FEET)
                 {
                     // Two three-toed feet under the body's sides, 0.6 radii out, their heels 0.35
-                    // radii behind its centre, step each body radius gone. Six leg tips step in two
-                    // tripods each 0.6 radii (S): the front leg S ahead and 0.85 radii out, the back
-                    // leg 0.9 S behind and 0.8 out, the middle leg 0.95 out on the other side. Each
-                    // side's middle leg then sets down by the print its front leg left a step
-                    // before, and its back leg by the middle one's, as an insect's legs do.
+                    // radii behind its centre, step each body radius gone.
                     if (speed < _Still) { return t; }
-                    float S = 0.6 * R;
-                    float side = stepped(k, a, b, max(_Stride, gait == SIX_FEET ? S : R));
+                    float side = stepped(k, a, b, max(_Stride, R));
                     if (side == 0.0) { return t; }
-                    float2 l = s * side;
-                    if (gait == WIDE_FEET) { return press(t, clawed(p, b - f * 0.35 * R + l * 0.6 * R, f, R) * _Print); }
+                    return press(t, clawed(p, b - f * 0.35 * R + s * side * 0.6 * R, f, R) * _Print);
+                }
+                if (gait == SIX_FEET)
+                {
+                    // Six legs in two tripods, one set down each step L (1.2 radii): the front and
+                    // back legs of one side, 0.57 L ahead and behind and 0.8 radii out, with the
+                    // middle leg of the other side, 0.9 radii out. Along each side the prints fall
+                    // in threes, the back leg's of one tripod, the middle leg's of the other and
+                    // the front leg's of the next, a little off their lines as real legs land.
+                    if (speed < _Still) { return t; }
+                    float L = 1.2 * R;
+                    float n = stepOf(k, a, b, max(_Stride, L));
+                    if (n < 0.0) { return t; }
+                    float2 l = s * (fmod(n, 2.0) < 0.5 ? 1.0 : -1.0);
                     float2 tip = max(float2(0.11, 0.08) * R, float2(_FootSize * 0.8, _FootSize * 0.6));
-                    cut = max(stamp(p, b + f * S + l * 0.85 * R, f, tip), stamp(p, b - l * 0.95 * R, f, tip));
-                    return press(t, max(cut, stamp(p, b - f * 0.9 * S + l * 0.8 * R, f, tip)) * _Print);
+                    float2 legs[3] = { f * 0.57 * L + l * 0.8 * R, -f * 0.57 * L + l * 0.8 * R, -l * 0.9 * R };
+                    [unroll] for (int leg = 0; leg < 3; leg++)
+                    {
+                        float2 off = float2(hash(float2(n, leg + 0.5)), hash(float2(leg + 7.1, n))) - 0.5;
+                        float2 at = b + legs[leg] + f * off.x * 0.16 * R + s * off.y * 0.16 * R;
+                        cut = max(cut, stamp(p, at, f, tip));
+                    }
+                    return press(t, cut * _Print);
                 }
                 // SPIKE: one thin groove.
                 float sp = max(R * _SpikeWidth, 0.9);
