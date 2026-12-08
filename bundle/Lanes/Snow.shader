@@ -24,7 +24,7 @@ Shader "BetterLaneSkins/Snow"
     Properties
     {
         _MainTex ("Last frame", 2D) = "black" {}
-        _Spread ("Footprints' spread either side of the way, in body radii", Float) = 0.55
+        _Spread ("Footprints' spread either side of the way, in body radii", Float) = 0.4
         _Print ("How deep a footprint presses, 0 to 1", Float) = 0.5
         _Trample ("How deep a step presses the snow round it, 0 to 1", Float) = 0.1
         _TrampleSize ("Half width of the snow a step presses round it, in footprints", Float) = 3
@@ -155,15 +155,15 @@ Shader "BetterLaneSkins/Snow"
                 return smoothstep(w, w * 0.5, length(p - a - ab * along));
             }
 
-            // A three-toed foot whose heel is at `at`, facing f, for a body R px in radius: a small
-            // heel and three long toes tapering to a point, the middle one straight ahead and the
-            // others 35 degrees out, shorter.
+            // A three-toed foot whose heel is at `at`, facing f, for a body R px in radius: a broad
+            // pad and three long toes, thick where they leave it and tapering to a point, the middle
+            // one straight ahead and the others 35 degrees out, shorter.
             float clawed(float2 p, float2 at, float2 f, float R)
             {
                 float2 s = float2(-f.y, f.x);
-                float cut = stamp(p, at, f, max(float2(0.16, 0.15) * R, float2(_FootSize, _FootSize)));
-                float w0 = max(0.09 * R, 1.1);
-                float w1 = max(0.025 * R, 0.5);
+                float cut = stamp(p, at, f, max(float2(0.24, 0.28) * R, float2(_FootSize, _FootSize)));
+                float w0 = max(0.22 * R, 1.6);
+                float w1 = max(0.035 * R, 0.5);
                 cut = max(cut, toe(p, at, at + f * 0.75 * R, w0, w1));
                 [unroll] for (int c = -1; c <= 1; c += 2)
                 {

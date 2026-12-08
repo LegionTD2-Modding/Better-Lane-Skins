@@ -35,7 +35,7 @@ Material:
     - _Trample: 0.1
     - _TrampleSize: 3
     - _Refill: 0.01
-    - _Spread: 0.55
+    - _Spread: 0.4
     - _Stride: 7
     m_Colors: []
   m_BuildTextureStacks: []
